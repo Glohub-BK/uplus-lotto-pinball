@@ -748,9 +748,30 @@ button, input, textarea {
   cursor: pointer;
 }
 
-.chip-btn:hover {
+.chip-btn:hover,
+.chip-btn.active {
   border-color: var(--cyan);
+  background: rgba(34, 211, 238, 0.16);
   color: #fff;
+}
+
+.p-search-row {
+  display: flex;
+}
+
+.p-search-input {
+  width: 100%;
+  background: rgba(9, 13, 31, 0.72);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: #fff;
+  font-size: 12.5px;
+  padding: 7px 10px;
+  outline: none;
+}
+
+.p-search-input:focus {
+  border-color: var(--cyan);
 }
 
 /* Bulk Text Box */
@@ -874,8 +895,16 @@ button, input, textarea {
   opacity: 1;
 }
 
-.p-name-input {
+.p-meta-wrap {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.p-name-input {
+  width: 100%;
   min-width: 0;
   background: rgba(9, 13, 31, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -883,7 +912,17 @@ button, input, textarea {
   color: #fff;
   font-size: 13.5px;
   font-weight: 700;
-  padding: 6px 8px;
+  padding: 5px 8px;
+}
+
+.p-sub-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-left: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .p-name-input:focus {
@@ -1051,6 +1090,29 @@ button, input, textarea {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.lb-sub {
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: 5px;
+}
+
+.winner-org {
+  display: inline-block;
+  margin: 2px auto 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.16);
+  border: 1px solid rgba(34, 211, 238, 0.48);
+  color: #a5f3fc;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.winner-org:empty {
+  display: none;
 }
 
 .lb-bar-wrap {

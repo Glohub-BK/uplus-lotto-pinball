@@ -1,6 +1,6 @@
 // Main Application: Broadcast Director Camera, Trauma Shake, Hit-Stop, Confetti Celebration & Participant Manager
 (function () {
-  const STORAGE_KEY = 'super_pinball_roulette_v1';
+  const STORAGE_KEY = 'uplus_lotto_pinball_2027_gangnam_81_v1';
 
   const audio = new window.ArcadeAudio();
   const canvas = document.getElementById('game-canvas');
@@ -17,6 +17,8 @@
   let currentLeaderId = null;
   let prevRankMap = new Map();
   let editingPhotoParticipantId = null;
+  let participantSearchQuery = '';
+  let activePreset = 'all';
   let lastRenderMetrics = { baseScale: 1, effectiveScale: 1, cw: 800, ch: 600 };
 
   // Options
@@ -117,11 +119,19 @@
     winnerRibbon: document.getElementById('winner-ribbon'),
     winnerPhoto: document.getElementById('winner-photo'),
     winnerName: document.getElementById('winner-name'),
+    winnerOrg: document.getElementById('winner-org'),
     winnerSubtitle: document.getElementById('winner-subtitle'),
     winnerBadges: document.getElementById('winner-badges'),
     winnerPodium: document.getElementById('winner-podium'),
     confettiCanvas: document.getElementById('confetti-canvas'),
   };
+
+  function getInitialRoster(preset = 'all') {
+    if (window.GangnamRoster && typeof window.GangnamRoster.getPresetRoster === 'function') {
+      return window.GangnamRoster.getPresetRoster(preset);
+    }
+    return window.AvatarLib.getDefaultParticipants(10);
+  }
 
   function loadParticipants() {
     try {
@@ -131,7 +141,7 @@
         if (Array.isArray(parsed) && parsed.length >= 2) return parsed;
       }
     } catch (_) {}
-    return window.AvatarLib.getDefaultParticipants(10);
+    return getInitialRoster('all');
   }
 
   function saveParticipants() {
@@ -320,8 +330,9 @@
         camera.shakeRoll = 0;
         renderer.triggerFlash('#fde047', 0.18);
         audio.playWinFanfare();
+        const orgText = winnerBall.sub ? ` (${winnerBall.sub})` : '';
         setCenterBanner(`🎉 ${winnerBall.name} 최종 당첨! 🎉`, true);
-        setCommentary('🏆', `${winnerBall.name} 공이 최종 당첨되었습니다! 축하합니다!`, true);
+        setCommentary('🏆', `${winnerBall.name}${orgText} 공이 최종 당첨되었습니다! 축하합니다!`, true);
       } else if (winMode === 'last') {
         const left = world.balls.length - world.finishedBalls.length;
         if (left === 1) {
@@ -730,6 +741,7 @@
     if (!ball) return;
     el.winnerPhoto.src = ball.photo;
     el.winnerName.textContent = ball.name;
+    if (el.winnerOrg) el.winnerOrg.textContent = ball.sub || '';
     el.winnerRibbon.textContent = winMode === 'first' ? '🎉 1등 골인 · 최종 당첨 축하합니다! 🎉' : '🎉 최후의 1인 · 최종 당첨 축하합니다! 🎉';
     el.winnerSubtitle.textContent = winMode === 'first'
       ? `치열한 장애물 레이스를 뚫고 ${ball.finishTime.toFixed(2)}초 만에 가장 먼저 골인했습니다!`
@@ -840,15 +852,27 @@
 
   function renderParticipantList() {
     updateIdleBadges();
+    document.querySelectorAll('.chip-btn[data-preset]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.preset === activePreset);
+    });
     el.participantList.innerHTML = '';
+    const q = participantSearchQuery.trim().toLowerCase();
     participants.forEach((p, idx) => {
+      if (q) {
+        const hay = `${p.name || ''} ${p.sub || ''} ${p.code || ''}`.toLowerCase();
+        if (!hay.includes(q)) return;
+      }
       const card = document.createElement('div');
       card.className = 'participant-card';
+      const subLabel = p.sub ? `<span class="p-sub-badge">${escapeHtml(p.sub)}</span>` : '';
       card.innerHTML = `
         <button class="avatar-btn" style="border-color:${p.color}" title="클릭해서 사진 변경">
           <img src="${p.photo}" alt="${escapeHtml(p.name)}" />
         </button>
-        <input class="p-name-input" type="text" value="${escapeHtml(p.name)}" maxlength="16" aria-label="참가자 이름" />
+        <div class="p-meta-wrap">
+          <input class="p-name-input" type="text" value="${escapeHtml(p.name)}" maxlength="16" aria-label="참가자 이름" />
+          ${subLabel}
+        </div>
         <div class="p-count-wrap" title="공 개수 (가중치)">
           <button class="p-count-btn" data-delta="-1">−</button>
           <span class="p-count-val">${p.count || 1}</span>
@@ -981,7 +1005,7 @@
             <div class="lb-rank">${rank === 1 ? '👑' : rank}</div>
             <img class="lb-avatar" src="${b.photo}" style="border-color:${b.color}" alt="${escapeHtml(b.name)}" />
             <div class="lb-info">
-              <div class="lb-name">${escapeHtml(b.name)}</div>
+              <div class="lb-name">${escapeHtml(b.name)}${b.sub ? `<span class="lb-sub">${escapeHtml(b.sub)}</span>` : ''}</div>
               <div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%;background:${b.color}"></div></div>
             </div>
             ${tagHtml}
@@ -1230,11 +1254,25 @@
     if (phase === 'idle') initWorld();
   });
 
-  // Presets & Color Shuffle
+  // Search Filter & Group Presets & Color Shuffle
+  const searchInputEl = document.getElementById('participant-search');
+  if (searchInputEl) {
+    searchInputEl.addEventListener('input', (e) => {
+      participantSearchQuery = e.target.value || '';
+      renderParticipantList();
+    });
+  }
+
   document.querySelectorAll('.chip-btn[data-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const n = parseInt(btn.dataset.preset, 10);
-      participants = window.AvatarLib.getDefaultParticipants(n);
+      const preset = btn.dataset.preset;
+      activePreset = preset;
+      if (['all', 'marketer', 'manager'].includes(preset)) {
+        participants = getInitialRoster(preset);
+      } else {
+        const n = parseInt(preset, 10) || 10;
+        participants = window.AvatarLib.getDefaultParticipants(n);
+      }
       saveParticipants();
       renderParticipantList();
       if (phase === 'idle') initWorld();
@@ -1250,7 +1288,10 @@
   });
 
   document.getElementById('btn-reset-defaults').addEventListener('click', () => {
-    participants = window.AvatarLib.getDefaultParticipants(10);
+    activePreset = 'all';
+    participantSearchQuery = '';
+    if (searchInputEl) searchInputEl.value = '';
+    participants = getInitialRoster('all');
     saveParticipants();
     renderParticipantList();
     initWorld();

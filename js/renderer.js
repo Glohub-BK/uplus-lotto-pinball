@@ -391,11 +391,11 @@
 
       ctx.restore(); // end clip
 
-      // Start Hopper Header
-      ctx.font = '900 18px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+      // Start Hopper Header (on upper cabinet bezel above reservoir)
+      ctx.font = '900 16px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(253, 224, 71, 0.8)';
-      ctx.fillText('▼ START HOPPER · 3D 드롭 게이트 ▼', W / 2, 74);
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.88)';
+      ctx.fillText('▼ START HOPPER · 2027 강남영업담당 드롭 게이트 ▼', W / 2, 34);
 
       // 3D Chrome Arcade Side LED Chaser Bulbs
       const bulbCount = 36;
@@ -1549,14 +1549,16 @@
         ctx.fillText('🏃', 0, -b.r - 8);
       }
 
-      // Crisp Name Tag Pill
-      const fontSize = effectiveScale < 0.7 ? 15 : 13.5;
+      // Crisp Name Tag Pill (scales cleanly for 81 concurrent marbles!)
+      const isHero = isContender || isFirstRunner || isFocused;
+      const baseFont = b.r <= 16 ? (isHero ? 13.5 : 11.5) : 13.5;
+      const fontSize = effectiveScale < 0.7 ? baseFont + 1 : baseFont;
       ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif`;
       const displayName = b.name.length > 7 ? b.name.slice(0, 7) + '…' : b.name;
       const tw = ctx.measureText(displayName).width;
-      const pillW = tw + 14;
-      const pillH = fontSize + 7;
-      const py = b.r + 4;
+      const pillW = tw + (b.r <= 16 && !isHero ? 10 : 14);
+      const pillH = fontSize + (b.r <= 16 && !isHero ? 5 : 7);
+      const py = b.r + 3.5;
 
       ctx.fillStyle = isContender ? 'rgba(180, 83, 9, 0.94)' : isFirstRunner ? 'rgba(12, 74, 110, 0.92)' : 'rgba(9, 13, 31, 0.88)';
       ctx.strokeStyle = isContender ? '#fde047' : isFirstRunner ? '#38bdf8' : b.color;

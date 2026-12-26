@@ -41,9 +41,9 @@
       name: '3D 지그재그 대역전 통로 (추천)',
       desc: '긴 사선 통로·갈림길 분기·다이아몬드 방·물레방아·순간이동·파괴 부활을 지나 최후의 회전 차단기 1인 출구로 골인!',
       width: 960,
-      height: 5240,
+      height: 5380,
       finishY: 4930,
-      spawnArea: { minX: 295, maxX: 665, minY: 96, maxY: 192 },
+      spawnArea: { minX: 138, maxX: 822, minY: 56, maxY: 184 },
       gates: [
         { pivotX: 280, pivotY: 235, length: 200, closedAngle: 0, openAngle: 1.42 },
         { pivotX: 680, pivotY: 235, length: 200, closedAngle: Math.PI, openAngle: Math.PI - 1.42 },
@@ -63,9 +63,13 @@
           { x1: W - 40, y1: 40, x2: W - 40, y2: H - 40, color: '#38bdf8' },
           { x1: 40, y1: 40, x2: W - 40, y2: 40, color: '#38bdf8' },
 
-          // === ZONE 1: Start Drop Chute -> Long Diagonal Left Corridor -> Long Diagonal Right Corridor ===
-          { x1: 280, y1: 60, x2: 280, y2: 285, color: '#22d3ee' },
-          { x1: 680, y1: 60, x2: 680, y2: 285, color: '#22d3ee' },
+          // === ZONE 1: Wide 81-Ball Start Hopper -> Drop Chute -> Long Diagonal Corridors ===
+          { x1: 112, y1: 48, x2: 112, y2: 190, color: '#22d3ee' },
+          { x1: 848, y1: 48, x2: 848, y2: 190, color: '#22d3ee' },
+          { x1: 112, y1: 190, x2: 280, y2: 235, color: '#22d3ee' },
+          { x1: 848, y1: 190, x2: 680, y2: 235, color: '#22d3ee' },
+          { x1: 280, y1: 235, x2: 280, y2: 285, color: '#22d3ee' },
+          { x1: 680, y1: 235, x2: 680, y2: 285, color: '#22d3ee' },
           // Long diagonal chute going DOWN-LEFT (width ~230px)
           { x1: 280, y1: 285, x2: 90, y2: 650, color: '#22d3ee' },
           { x1: 680, y1: 285, x2: 375, y2: 650, color: '#22d3ee' },
@@ -138,11 +142,11 @@
           // Narrow vertical 1-ball finish throat -> flares into wide trophy basin below finishY!
           { x1: 426, y1: 4865, x2: 426, y2: 4975, color: '#fde047' },
           { x1: 534, y1: 4865, x2: 534, y2: 4975, color: '#fde047' },
-          { x1: 426, y1: 4975, x2: 140, y2: 5060, color: '#38bdf8' },
-          { x1: 534, y1: 4975, x2: 820, y2: 5060, color: '#38bdf8' },
-          { x1: 140, y1: 5060, x2: 140, y2: H - 45, color: '#38bdf8' },
-          { x1: 820, y1: 5060, x2: 820, y2: H - 45, color: '#38bdf8' },
-          { x1: 140, y1: H - 45, x2: 820, y2: H - 45, color: '#fde047' },
+          { x1: 426, y1: 4975, x2: 90, y2: 5055, color: '#38bdf8' },
+          { x1: 534, y1: 4975, x2: 870, y2: 5055, color: '#38bdf8' },
+          { x1: 90, y1: 5055, x2: 90, y2: H - 45, color: '#38bdf8' },
+          { x1: 870, y1: 5055, x2: 870, y2: H - 45, color: '#38bdf8' },
+          { x1: 90, y1: H - 45, x2: 870, y2: H - 45, color: '#fde047' },
         ];
 
         // 3D Glowing Cyan Diamond Pillars (iconic marble-race corridor obstacles!)
@@ -167,7 +171,7 @@
           { x: 202, y: 1620, halfLen: 78, angle: 0.1, omega: -2.6, color: '#22d3ee' },
           // Zone 4 corridor spinners (shuffles 1st/2nd/3rd in the long S-corridor!)
           { x: 540, y: 3325, halfLen: 76, angle: 0.8, omega: 2.5, color: '#a855f7' },
-          { x: 505, y: 3825, halfLen: 76, angle: 1.4, omega: -2.7, color: '#f43f5e' },
+          { x: 645, y: 3725, halfLen: 68, angle: 1.4, omega: -2.5, color: '#f43f5e' },
           // FINAL CLIMAX: Rotating Cyan Gate Bar right above the narrow 1-ball finish throat!
           { x: 480, y: 4830, halfLen: 96, angle: 0.2, omega: 2.35, color: '#22d3ee' },
         ];
@@ -199,8 +203,8 @@
         ];
 
         const flippers = [
-          { pivotX: 165, pivotY: 4615, length: 120, baseAngle: 0.32, amp: 0.46, freq: 2.3, phase: 0, color: '#a855f7' },
-          { pivotX: 795, pivotY: 4615, length: 120, baseAngle: Math.PI - 0.32, amp: -0.46, freq: 2.3, phase: Math.PI, color: '#a855f7' },
+          { pivotX: 106, pivotY: 4592, length: 136, baseAngle: 0.36, amp: 0.46, freq: 2.3, phase: 0, color: '#a855f7' },
+          { pivotX: 864, pivotY: 4592, length: 136, baseAngle: Math.PI - 0.36, amp: -0.46, freq: 2.3, phase: Math.PI, color: '#a855f7' },
         ];
 
         // Secret Glass Shortcut Turbo Tube bypassing Zone 2-3!
@@ -269,9 +273,9 @@
       name: '트윈 하이웨이 롱 터널',
       desc: '좌우 2개의 긴 평행 통로가 순간이동과 회전 관문으로 교차하며 막판 1등 역전이 쏟아지는 고속 레이스!',
       width: 960,
-      height: 5240,
+      height: 5380,
       finishY: 4930,
-      spawnArea: { minX: 280, maxX: 680, minY: 96, maxY: 192 },
+      spawnArea: { minX: 138, maxX: 822, minY: 56, maxY: 184 },
       gates: [
         { pivotX: 270, pivotY: 235, length: 210, closedAngle: 0, openAngle: 1.42 },
         { pivotX: 690, pivotY: 235, length: 210, closedAngle: Math.PI, openAngle: Math.PI - 1.42 },
@@ -289,9 +293,13 @@
           { x1: 40, y1: 40, x2: 40, y2: H - 40, color: '#38bdf8' },
           { x1: W - 40, y1: 40, x2: W - 40, y2: H - 40, color: '#38bdf8' },
           { x1: 40, y1: 40, x2: W - 40, y2: 40, color: '#38bdf8' },
-          // Top split wedge right below start gate
-          { x1: 270, y1: 60, x2: 270, y2: 260, color: '#22d3ee' },
-          { x1: 690, y1: 60, x2: 690, y2: 260, color: '#22d3ee' },
+          // Wide 81-Ball Top Hopper -> Top split wedge right below start gate
+          { x1: 112, y1: 48, x2: 112, y2: 190, color: '#22d3ee' },
+          { x1: 848, y1: 48, x2: 848, y2: 190, color: '#22d3ee' },
+          { x1: 112, y1: 190, x2: 270, y2: 235, color: '#22d3ee' },
+          { x1: 848, y1: 190, x2: 690, y2: 235, color: '#22d3ee' },
+          { x1: 270, y1: 235, x2: 270, y2: 260, color: '#22d3ee' },
+          { x1: 690, y1: 235, x2: 690, y2: 260, color: '#22d3ee' },
           { x1: 270, y1: 260, x2: 90, y2: 450, color: '#22d3ee' },
           { x1: 690, y1: 260, x2: 870, y2: 450, color: '#22d3ee' },
           // Center divider spine separating Twin Tunnels from y=420 to y=2280
@@ -333,11 +341,11 @@
           { x1: 865, y1: 4595, x2: 534, y2: 4865, color: '#fde047' },
           { x1: 426, y1: 4865, x2: 426, y2: 4975, color: '#fde047' },
           { x1: 534, y1: 4865, x2: 534, y2: 4975, color: '#fde047' },
-          { x1: 426, y1: 4975, x2: 140, y2: 5060, color: '#38bdf8' },
-          { x1: 534, y1: 4975, x2: 820, y2: 5060, color: '#38bdf8' },
-          { x1: 140, y1: 5060, x2: 140, y2: H - 45, color: '#38bdf8' },
-          { x1: 820, y1: 5060, x2: 820, y2: H - 45, color: '#38bdf8' },
-          { x1: 140, y1: H - 45, x2: 820, y2: H - 45, color: '#fde047' },
+          { x1: 426, y1: 4975, x2: 90, y2: 5055, color: '#38bdf8' },
+          { x1: 534, y1: 4975, x2: 870, y2: 5055, color: '#38bdf8' },
+          { x1: 90, y1: 5055, x2: 90, y2: H - 45, color: '#38bdf8' },
+          { x1: 870, y1: 5055, x2: 870, y2: H - 45, color: '#38bdf8' },
+          { x1: 90, y1: H - 45, x2: 870, y2: H - 45, color: '#fde047' },
         ];
 
         const diamonds = [
@@ -421,9 +429,9 @@
       name: '대혼돈 회전 관문 시타델',
       desc: '연속 3단 회전 차단기 관문, 쌍둥이 물레방아, 톱날 파괴존, 1등↔꼴등 교체까지 극강의 역전 드라마 코스!',
       width: 960,
-      height: 5240,
+      height: 5380,
       finishY: 4930,
-      spawnArea: { minX: 280, maxX: 680, minY: 96, maxY: 192 },
+      spawnArea: { minX: 138, maxX: 822, minY: 56, maxY: 184 },
       gates: [
         { pivotX: 280, pivotY: 235, length: 200, closedAngle: 0, openAngle: 1.42 },
         { pivotX: 680, pivotY: 235, length: 200, closedAngle: Math.PI, openAngle: Math.PI - 1.42 },
@@ -441,9 +449,13 @@
           { x1: 40, y1: 40, x2: 40, y2: H - 40, color: '#38bdf8' },
           { x1: W - 40, y1: 40, x2: W - 40, y2: H - 40, color: '#38bdf8' },
           { x1: 40, y1: 40, x2: W - 40, y2: 40, color: '#38bdf8' },
-          // Gate 1 Funnel (y = 260..1120)
-          { x1: 280, y1: 60, x2: 280, y2: 270, color: '#22d3ee' },
-          { x1: 680, y1: 60, x2: 680, y2: 270, color: '#22d3ee' },
+          // Wide 81-Ball Top Hopper -> Gate 1 Funnel (y = 260..1120)
+          { x1: 112, y1: 48, x2: 112, y2: 190, color: '#22d3ee' },
+          { x1: 848, y1: 48, x2: 848, y2: 190, color: '#22d3ee' },
+          { x1: 112, y1: 190, x2: 280, y2: 235, color: '#22d3ee' },
+          { x1: 848, y1: 190, x2: 680, y2: 235, color: '#22d3ee' },
+          { x1: 280, y1: 235, x2: 280, y2: 270, color: '#22d3ee' },
+          { x1: 680, y1: 235, x2: 680, y2: 270, color: '#22d3ee' },
           { x1: 280, y1: 270, x2: 110, y2: 480, color: '#22d3ee' },
           { x1: 680, y1: 270, x2: 850, y2: 480, color: '#22d3ee' },
           { x1: 110, y1: 480, x2: 110, y2: 780, color: '#22d3ee' },
@@ -479,11 +491,11 @@
           { x1: 865, y1: 4595, x2: 534, y2: 4865, color: '#fde047' },
           { x1: 426, y1: 4865, x2: 426, y2: 4975, color: '#fde047' },
           { x1: 534, y1: 4865, x2: 534, y2: 4975, color: '#fde047' },
-          { x1: 426, y1: 4975, x2: 140, y2: 5060, color: '#38bdf8' },
-          { x1: 534, y1: 4975, x2: 820, y2: 5060, color: '#38bdf8' },
-          { x1: 140, y1: 5060, x2: 140, y2: H - 45, color: '#38bdf8' },
-          { x1: 820, y1: 5060, x2: 820, y2: H - 45, color: '#38bdf8' },
-          { x1: 140, y1: H - 45, x2: 820, y2: H - 45, color: '#fde047' },
+          { x1: 426, y1: 4975, x2: 90, y2: 5055, color: '#38bdf8' },
+          { x1: 534, y1: 4975, x2: 870, y2: 5055, color: '#38bdf8' },
+          { x1: 90, y1: 5055, x2: 90, y2: H - 45, color: '#38bdf8' },
+          { x1: 870, y1: 5055, x2: 870, y2: H - 45, color: '#38bdf8' },
+          { x1: 90, y1: H - 45, x2: 870, y2: H - 45, color: '#fde047' },
         ];
 
         const diamonds = [

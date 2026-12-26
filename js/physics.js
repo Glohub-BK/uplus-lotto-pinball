@@ -7,6 +7,12 @@
   const MAX_SPEED = 1540;
   const SUBSTEPS = 8;
 
+  function computeBallRadius(totalBalls) {
+    if (totalBalls > 48) return 15;
+    if (totalBalls > 24) return 17;
+    return BALL_RADIUS;
+  }
+
   function closestPointOnSegment(px, py, x1, y1, x2, y2) {
     const dx = x2 - x1;
     const dy = y2 - y1;
@@ -98,22 +104,34 @@
         [expanded[i], expanded[j]] = [expanded[j], expanded[i]];
       }
 
+      const ballR = computeBallRadius(expanded.length);
       const area = this.courseDef.spawnArea;
-      const cols = Math.min(8, Math.max(3, Math.ceil(Math.sqrt(expanded.length * 1.6))));
-      const spacingX = Math.min(54, (area.maxX - area.minX) / Math.max(1, cols - 1));
-      const startX = (area.minX + area.maxX) / 2 - ((cols - 1) * spacingX) / 2;
+      const spanW = area.maxX - area.minX;
+      const minStepX = ballR * 2 + 6;
+      const maxCols = Math.max(4, Math.floor((spanW - minStepX * 0.5) / minStepX) + 1);
+      let cols = Math.min(maxCols, Math.max(4, Math.ceil(Math.sqrt(expanded.length * 3.2))));
+      if (Math.ceil(expanded.length / cols) > 5) {
+        cols = maxCols;
+      }
+      const spacingX = cols > 1 ? Math.min(50, (spanW - minStepX * 0.5) / (cols - 1)) : 0;
+      const spacingY = ballR * 2 + 2;
+      const totalGridW = (cols - 1) * spacingX + spacingX * 0.5;
+      const baseLeftX = (area.minX + area.maxX) / 2 - totalGridW / 2;
 
       expanded.forEach((item, idx) => {
         const col = idx % cols;
         const row = Math.floor(idx / cols);
-        const jitterX = (Math.random() - 0.5) * 14;
-        const jitterY = (Math.random() - 0.5) * 8;
-        const x = Math.min(area.maxX, Math.max(area.minX, startX + col * spacingX + jitterX));
-        const y = Math.max(76, area.maxY - row * 48 + jitterY);
+        const hexOffset = (row % 2 === 1 && cols > 1) ? spacingX * 0.5 : 0;
+        const jitterX = (Math.random() - 0.5) * 2.4;
+        const jitterY = (Math.random() - 0.5) * 1.6;
+        const x = Math.min(area.maxX, Math.max(area.minX, baseLeftX + col * spacingX + hexOffset + jitterX));
+        const y = Math.max(44 + ballR, (area.maxY + 4) - row * spacingY + jitterY);
         this.balls.push({
           id: 'b_' + idx + '_' + Math.random().toString(36).slice(2, 6),
           participantId: item.id,
           name: item.name,
+          sub: item.sub || '',
+          group: item.group || '',
           color: item.color,
           photo: item.photo,
           x,
@@ -122,7 +140,7 @@
           vz: 0,
           vx: (Math.random() - 0.5) * 35,
           vy: 0,
-          r: BALL_RADIUS,
+          r: ballR,
           rot: 0,
           scaleX: 1,
           scaleY: 1,
@@ -253,8 +271,8 @@
               b.vz = -80;
               b.vx = (Math.random() - 0.5) * 260;
               b.vy = -120;
-              b.shieldTimer = 3.6; // Golden Angel Shield so comeback run clears the sawblade cleanly!
               b.stats.revives++;
+              b.shieldTimer = b.stats.revives >= 2 ? 14.0 : 5.4; // Golden Angel Shield clears downstream saws without repeat loops!
               b.statusTag = '👼 무적 부활!';
               b.statusTimer = 2.6;
               this._squash(b, 1.35, 0.72, 0);

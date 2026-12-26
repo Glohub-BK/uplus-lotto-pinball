@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>슈퍼 3D 마블 레이스 · 긴 통로 1등 추첨 게임</title>
+  <title>2027 강남영업담당 3D 구슬 레이스 추첨기 · D:TAIL 강남</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,8 +13,8 @@
       <!-- Top Arcade Header Bar -->
       <header class="stage-topbar">
         <div class="brand-group">
-          <span class="brand-badge">3D MARBLE RACE</span>
-          <h1 class="brand-title">슈퍼 3D 통로 구슬 추첨기</h1>
+          <span class="brand-badge">D:TAIL 강남 2027</span>
+          <h1 class="brand-title">강남영업담당 3D 통로 구슬 추첨기</h1>
         </div>
 
         <div class="stage-quick-controls">
@@ -60,12 +60,12 @@
         <!-- Floating Start CTA when idle -->
         <div id="idle-overlay" class="idle-overlay">
           <div class="idle-card">
-            <div class="idle-chip">🏁 3D 긴 통로 구슬 레이스 추첨</div>
-            <h2>누가 1등으로 결승선을 통과할까?</h2>
-            <p>사진과 이름이 담긴 3D 유리 구슬들이 긴 지그재그 통로, 갈림길, 물레방아, 순간이동, 톱날 부활, 1등↔꼴등 교체와 최후의 회전 차단기를 뚫고 <strong>가장 먼저 1등으로 골인</strong>하면 당첨됩니다!</p>
+            <div class="idle-chip">🏁 2027 D:TAIL 강남 · 3D 구슬 레이스 추첨</div>
+            <h2>행운의 1등 주인공은 누구일까요?</h2>
+            <p>강남영업담당 마케터·구성원 61인과 직영점장 20인의 사진·이름이 담긴 3D 구슬들이 지그재그 통로, 물레방아, 순간이동, 톱날 부활, 1등↔꼴등 교체와 최후의 회전 차단기를 뚫고 <strong>가장 먼저 1등으로 골인</strong>하면 당첨됩니다!</p>
             <div class="idle-meta">
-              <span id="idle-count-badge">참가자 10명 · 공 10개</span>
-              <span id="idle-map-badge">맵: 네온 원더랜드</span>
+              <span id="idle-count-badge">참가자 81명 · 공 81개</span>
+              <span id="idle-map-badge">맵: 3D 지그재그 대역전 통로</span>
             </div>
             <div class="idle-actions">
               <button id="btn-hero-start" class="btn-primary btn-xl">🚀 추첨 시작하기!</button>
@@ -117,11 +117,16 @@
 
         <!-- Quick Presets -->
         <div class="preset-row">
-          <span class="preset-label">빠른 프리셋:</span>
-          <button class="chip-btn" data-preset="6">6명</button>
-          <button class="chip-btn" data-preset="10">기본 10명</button>
-          <button class="chip-btn" data-preset="18">우르르 18명</button>
+          <span class="preset-label">그룹 프리셋:</span>
+          <button class="chip-btn active" data-preset="all">전체 81인</button>
+          <button class="chip-btn" data-preset="marketer">마케터 61인</button>
+          <button class="chip-btn" data-preset="manager">점장 20인</button>
           <button id="btn-shuffle-colors" class="chip-btn" title="공 색상 랜덤 섞기">🎨 색 섞기</button>
+        </div>
+
+        <!-- Quick Member Search Filter -->
+        <div class="p-search-row">
+          <input type="text" id="participant-search" class="p-search-input" placeholder="🔍 이름 또는 소속팀 · 직영점 빠른 검색..." autocomplete="off" />
         </div>
 
         <!-- Dropzone Hint -->
@@ -203,7 +208,7 @@
         </div>
 
         <div class="panel-footer">
-          <button id="btn-reset-defaults" class="btn-ghost btn-block">초기 샘플 참가자로 복원</button>
+          <button id="btn-reset-defaults" class="btn-ghost btn-block">강남영업담당 전체 81인 명단으로 복원</button>
         </div>
       </section>
     </aside>
@@ -226,7 +231,8 @@
         </div>
       </div>
 
-      <h2 id="winner-name" class="winner-name">민수</h2>
+      <h2 id="winner-name" class="winner-name">황세범</h2>
+      <div id="winner-org" class="winner-org">경인소매</div>
       <p id="winner-subtitle" class="winner-subtitle">치열한 장애물 레이스 끝에 1등으로 골인했습니다!</p>
 
       <div id="winner-badges" class="winner-badges"></div>
@@ -243,6 +249,7 @@
 
   <script src="./js/audio.js"></script>
   <script src="./js/avatars.js"></script>
+  <script src="./js/roster.js"></script>
   <script src="./js/courses.js"></script>
   <script src="./js/physics.js"></script>
   <script src="./js/renderer.js"></script>
