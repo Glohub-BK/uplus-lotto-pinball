@@ -380,7 +380,7 @@
         ctx.setLineDash([]);
 
         ctx.globalAlpha = 0.72;
-        ctx.font = '900 20px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+        ctx.font = '900 20px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(0,0,0,0.45)';
         ctx.fillText(z.title, W / 2 + 2, z.y - 10);
@@ -392,7 +392,7 @@
       ctx.restore(); // end clip
 
       // Start Hopper Header (on upper cabinet bezel above reservoir)
-      ctx.font = '900 16px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+      ctx.font = '900 16px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(253, 224, 71, 0.88)';
       ctx.fillText('▼ START HOPPER · 2027 강남영업담당 드롭 게이트 ▼', W / 2, 34);
@@ -477,7 +477,7 @@
           ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
 
           // Label badge
-          ctx.font = '900 13px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+          ctx.font = '900 13px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
           ctx.textAlign = 'center';
           ctx.strokeStyle = '#090d1f';
           ctx.lineWidth = 4;
@@ -585,7 +585,7 @@
         ctx.lineWidth = 8;
         ctx.beginPath(); ctx.arc(entry.x, entry.y, pulseR, 0, Math.PI * 2); ctx.stroke();
 
-        ctx.font = '900 14px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+        ctx.font = '900 14px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
         ctx.textAlign = 'center';
         ctx.strokeStyle = '#090d1f';
         ctx.lineWidth = 4;
@@ -626,7 +626,7 @@
       });
 
       const glow = 0.78 + Math.sin(time * 8) * 0.22;
-      ctx.font = '900 26px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+      ctx.font = '900 26px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
       ctx.textAlign = 'center';
       ctx.globalAlpha = glow;
       ctx.strokeStyle = '#090d1f';
@@ -789,7 +789,7 @@
         ctx.fill();
         ctx.restore();
 
-        ctx.font = '900 13px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+        ctx.font = '900 13px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ecfccb';
         ctx.fillText('🚀점프', sp.x, botY + 18);
@@ -982,7 +982,7 @@
         ctx.stroke();
 
         // Warning label
-        ctx.font = '900 12px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+        ctx.font = '900 12px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
         ctx.textAlign = 'center';
         ctx.strokeStyle = '#090d1f';
         ctx.lineWidth = 3.5;
@@ -1055,7 +1055,7 @@
 
         // Label
         ctx.globalAlpha = 1;
-        ctx.font = '900 13px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+        ctx.font = '900 13px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
         ctx.textAlign = 'center';
         ctx.strokeStyle = '#090d1f';
         ctx.lineWidth = 4;
@@ -1107,7 +1107,7 @@
         ctx.closePath(); ctx.stroke();
 
         // Bold '?' mark
-        ctx.font = '900 22px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+        ctx.font = '900 22px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.strokeStyle = '#451a03';
@@ -1320,7 +1320,7 @@
         ctx.ellipse(bm.x - r * 0.22, cy - r * 0.38, r * 0.38, r * 0.16, -0.45, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.font = '900 13px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+        ctx.font = '900 13px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.strokeStyle = 'rgba(0,0,0,0.75)';
@@ -1417,7 +1417,7 @@
         ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.ellipse(0, -b.r - 10, 14, 5, 0, 0, Math.PI * 2); ctx.stroke();
 
-        ctx.font = '900 13px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+        ctx.font = '900 13px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
         ctx.textAlign = 'center';
         ctx.strokeStyle = '#090d1f';
         ctx.lineWidth = 4;
@@ -1553,8 +1553,10 @@
       const isHero = isContender || isFirstRunner || isFocused;
       const baseFont = b.r <= 16 ? (isHero ? 13.5 : 11.5) : 13.5;
       const fontSize = effectiveScale < 0.7 ? baseFont + 1 : baseFont;
-      ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif`;
-      const displayName = b.name.length > 7 ? b.name.slice(0, 7) + '…' : b.name;
+      ctx.font = `900 ${fontSize}px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif`;
+      const rawTag = b.marbleLabel || b.name;
+      const maxChars = b.r >= 19 ? 11 : 7;
+      const displayName = rawTag.length > maxChars ? rawTag.slice(0, maxChars) + '…' : rawTag;
       const tw = ctx.measureText(displayName).width;
       const pillW = tw + (b.r <= 16 && !isHero ? 10 : 14);
       const pillH = fontSize + (b.r <= 16 && !isHero ? 5 : 7);
@@ -1571,7 +1573,7 @@
       ctx.fillText(displayName, 0, py + pillH / 2 + 0.5);
 
       if (b.statusTag && b.statusTimer > 0) {
-        ctx.font = '900 12px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+        ctx.font = '900 12px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
         const stw = ctx.measureText(b.statusTag).width + 12;
         const sy = (isContender || isFirstRunner) ? -b.r - 46 : -b.r - 26;
         ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
@@ -1633,7 +1635,7 @@
       for (const ft of this.floatTexts) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-        ctx.font = '900 24px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+        ctx.font = '900 24px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
         ctx.textAlign = 'center';
         ctx.lineWidth = 5.5;
         ctx.strokeStyle = 'rgba(9,13,31,0.92)';

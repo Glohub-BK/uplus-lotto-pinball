@@ -2,257 +2,924 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>2027 강남영업담당 3D 구슬 레이스 추첨기 · D:TAIL 강남</title>
-  <link rel="stylesheet" href="./style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 D:TAIL 강남 3D 핀볼 — GAME SELECT (시무식 81인 · 7대 영업팀장 · 커스텀)</title>
+  <style>
+    :root {
+      --uplus-magenta: #fc0196;
+      --uplus-magenta-deep: #c80074;
+      --arcade-cyan: #22d3ee;
+      --arcade-gold: #fbbf24;
+      --arcade-navy: #060919;
+      --font-sans: 'Microsoft GothicNeo', 'Microsoft 고딕Neo', sans-serif;
+      --font-arcade: 'Impact', 'Arial Black', 'Segoe UI Black', var(--font-sans);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(252, 1, 150, 0.24), transparent 52%),
+        radial-gradient(circle at 15% 80%, rgba(34, 211, 238, 0.16), transparent 46%),
+        radial-gradient(circle at 85% 80%, rgba(251, 191, 36, 0.14), transparent 46%),
+        linear-gradient(180deg, #060919 0%, #0b112c 55%, #070b1c 100%);
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .neo-page {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 24px 20px;
+    }
+
+    .neo-stage {
+      width: 100%;
+      max-width: min(95vw, 1580px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .neo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .neo-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .neo-brand-left img {
+      height: 30px;
+      width: auto;
+      display: block;
+    }
+    .neo-stage-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.05em;
+    }
+
+    .neo-header-center {
+      text-align: center;
+    }
+    .chrome-select-title {
+      font-family: var(--font-arcade);
+      font-size: clamp(28px, 4.0vw, 52px);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1;
+      background: linear-gradient(180deg,
+        #7dd3fc 0%,
+        #ffffff 24%,
+        #93c5fd 47%,
+        #1e3a8a 51%,
+        #cbd5e1 72%,
+        #ffffff 92%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 3px 0 #091336) drop-shadow(0 6px 14px rgba(0,0,0,0.65));
+      user-select: none;
+    }
+
+    .neo-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .neo-art-toggle {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 4px;
+      border-radius: 999px;
+    }
+    .neo-art-toggle button {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .neo-art-toggle button.active {
+      background: var(--uplus-magenta);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(252,1,150,0.45);
+    }
+    .sound-pill {
+      border: 1px solid rgba(34,211,238,0.45);
+      background: rgba(34,211,238,0.12);
+      color: #a5f3fc;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .sound-pill.off {
+      border-color: rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.05);
+      color: #94a3b8;
+    }
+
+    /* Marquee Titles */
+    .marquee-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 74px;
+      padding: 4px 8px 8px;
+      position: relative;
+      user-select: none;
+    }
+    .marquee-kicker {
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .marquee-main {
+      font-family: var(--font-arcade);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .marquee-ko {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .logo-kickoff .marquee-kicker { color: #fde047; text-shadow: 0 2px 0 #7c2d12; }
+    .logo-kickoff .marquee-main {
+      font-size: clamp(21px, 2.15vw, 30px);
+      transform: skewX(-8deg);
+      background: linear-gradient(180deg, #fff7aa 0%, #facc15 38%, #f97316 74%, #dc2626 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(2px 3px 0 #1c0a00);
+    }
+    .logo-kickoff .marquee-ko {
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(253, 224, 71, 0.65);
+      color: #fef08a;
+    }
+
+    .logo-leaders .marquee-kicker { color: #f5d0fe; text-shadow: 0 2px 0 #4a044e; }
+    .logo-leaders .marquee-main {
+      font-size: clamp(22px, 2.3vw, 33px);
+      letter-spacing: 0.07em;
+      background: linear-gradient(180deg, #ffffff 0%, #fde68a 30%, #f59e0b 58%, #fc0196 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 3px 0 #2e063d) drop-shadow(0 0 12px rgba(252,1,150,0.45));
+    }
+    .logo-leaders .marquee-ko {
+      background: linear-gradient(90deg, rgba(252,1,150,0.32), rgba(245,158,11,0.28));
+      border: 1px solid rgba(252, 1, 150, 0.78);
+      color: #fff1f9;
+    }
+
+    .logo-custom .marquee-kicker { color: #67e8f9; text-shadow: 0 2px 0 #083344; }
+    .logo-custom .marquee-main {
+      font-size: clamp(20px, 2.1vw, 29px);
+      transform: rotate(-1.5deg);
+      background: linear-gradient(90deg, #fde047 0%, #ff57c2 48%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(2px 3px 0 #17083a);
+    }
+    .logo-custom .marquee-ko {
+      background: rgba(34, 211, 238, 0.2);
+      border: 1px solid rgba(103, 232, 249, 0.65);
+      color: #cffafe;
+    }
+
+    /* 3-Cartridge Grid */
+    .neo-grid {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: clamp(16px, 2.2vw, 32px);
+      perspective: 1200px;
+    }
+    .neo-grid .neo-card {
+      width: min(30vw, calc((100vh - 235px) * 0.68));
+      min-width: 270px;
+      max-width: 470px;
+    }
+    @media (max-width: 920px) {
+      .neo-header { justify-content: center; }
+      .neo-grid { flex-direction: column; align-items: center; }
+      .neo-grid .neo-card { width: min(92vw, 410px); }
+    }
+
+    .neo-card {
+      position: relative;
+      border-radius: 22px;
+      padding: 10px 12px 12px;
+      background: linear-gradient(180deg, rgba(22, 32, 74, 0.90), rgba(9, 14, 34, 0.97));
+      border: 2px solid rgba(255,255,255,0.15);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      filter: brightness(0.84);
+      text-decoration: none;
+      color: inherit;
+    }
+    .neo-card[data-mode="0"].selected {
+      filter: brightness(1.06);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56,189,248,0.45), 0 0 36px rgba(34,211,238,0.45), 0 24px 48px rgba(0,0,0,0.65);
+    }
+    .neo-card[data-mode="1"].selected {
+      filter: brightness(1.08);
+      border-color: #fc0196;
+      box-shadow: 0 0 0 2px rgba(251,191,36,0.65), 0 0 42px rgba(252,1,150,0.55), 0 24px 48px rgba(0,0,0,0.65);
+    }
+    .neo-card[data-mode="2"].selected {
+      filter: brightness(1.06);
+      border-color: #facc15;
+      box-shadow: 0 0 0 2px rgba(250,204,21,0.45), 0 0 36px rgba(168,85,247,0.48), 0 24px 48px rgba(0,0,0,0.65);
+    }
+
+    .neo-poster-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 15px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255,255,255,0.18);
+      background: #060a18;
+    }
+    .neo-poster-wrap img.poster-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+    .neo-card.selected .neo-poster-wrap img.poster-bg {
+      transform: scale(1.04);
+    }
+    .neo-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,0.22), transparent 52%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .neo-card.selected .neo-glare { opacity: 1; }
+
+    /* Live Glass Marble Hopper Chamber */
+    .neo-hopper-chamber {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      height: 70px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(10, 16, 40, 0.26), rgba(6, 10, 26, 0.74));
+      backdrop-filter: blur(3px);
+      border: 1px solid rgba(255,255,255,0.24);
+      box-shadow: inset 0 2px 10px rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+    .neo-hopper-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .neo-hopper-gate {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48%;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fde047, #fc0196, #22d3ee);
+      box-shadow: 0 0 10px rgba(252,1,150,0.8);
+      transition: width 0.25s ease, opacity 0.25s ease;
+    }
+    .neo-card.dropping .neo-hopper-gate {
+      width: 0%;
+      opacity: 0;
+    }
+
+    .neo-card-meta {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+    .neo-meta-text {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+      word-break: keep-all;
+    }
+    .neo-meta-text strong {
+      color: #fff;
+      display: block;
+      font-size: 13.5px;
+    }
+    .neo-play-cta {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .neo-card.selected .neo-play-cta {
+      background: linear-gradient(135deg, #fc0196, #f59e0b);
+      border-color: #fde047;
+      box-shadow: 0 0 16px rgba(252,1,150,0.55);
+    }
+
+    .neo-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #cbd5e1;
+      text-align: center;
+      word-break: keep-all;
+    }
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fde047;
+      font-size: 11.5px;
+      font-weight: 900;
+      margin: 0 3px;
+    }
+
+    /* Fullscreen transition veil on stage entry */
+    .launch-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(252,1,150,0.35), rgba(6,9,25,0.96));
+      transition: opacity 0.35s ease;
+    }
+    .launch-veil.active {
+      opacity: 1;
+    }
+  </style>
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <!-- Left / Main Arcade Stage -->
-    <main class="stage-area">
-      <!-- Top Arcade Header Bar -->
-      <header class="stage-topbar">
-        <div class="brand-group">
-          <span class="brand-badge">D:TAIL 강남 2027</span>
-          <h1 class="brand-title">강남영업담당 3D 통로 구슬 추첨기</h1>
+  <main class="neo-page">
+    <div class="neo-stage">
+      <header class="neo-header">
+        <div class="neo-brand-left">
+          <img id="brand-dtail-logo" alt="D:TAIL 강남" />
+          <span class="neo-stage-sub">2027 PINBALL LOTTO ARCADE</span>
         </div>
-
-        <div class="stage-quick-controls">
-          <div class="cam-segmented" role="group" aria-label="카메라 모드">
-            <button class="cam-btn active" data-cam="auto" title="현재 1등과 선두 역전 순간을 부드럽게 자동 추적">👑 1등 추적</button>
-            <button class="cam-btn" data-cam="closeup" title="현재 1등 공을 더 가까이 클로즈업">🔍 선두 밀착</button>
-            <button class="cam-btn" data-cam="wide" title="넓은 시야로 선두권과 통로 전체 보기">🌐 전체 조감</button>
+        <div class="neo-header-center">
+          <h1 class="chrome-select-title">GAME SELECT</h1>
+        </div>
+        <div class="neo-header-right">
+          <div class="neo-art-toggle" id="neo-art-toggle" role="group" aria-label="포스터 스타일 전환">
+            <button class="active" data-art="neo">3D 시네마틱 원화</button>
+            <button data-art="pixel">원더3 도트 원화</button>
           </div>
-          <button id="btn-sound" class="icon-btn" title="효과음 켜기/끄기" aria-pressed="true">🔊</button>
-          <button id="btn-reduce-motion" class="icon-btn" title="화면 흔들림/번쩍임 완전히 끄기" aria-pressed="false">✨</button>
-          <button id="btn-mobile-drawer" class="mobile-drawer-btn" aria-label="참가자 및 설정 열기">👥 참가자 · 설정</button>
+          <button id="btn-sound-toggle" class="sound-pill" aria-pressed="true">🔊 사운드</button>
         </div>
       </header>
 
-      <!-- Live Canvas Container -->
-      <div class="canvas-wrapper" id="canvas-wrapper">
-        <canvas id="game-canvas"></canvas>
-
-        <!-- Broadcast Camera Status Pill -->
-        <div id="cam-hud" class="cam-hud hidden">
-          <span class="live-dot"></span>
-          <span id="cam-hud-text">AUTO · 출발 대기</span>
-          <button id="btn-clear-focus" class="cam-clear-btn hidden">추적 해제 ✕</button>
-        </div>
-
-        <!-- Live Commentary Ticker -->
-        <div id="commentary-bar" class="commentary-bar hidden">
-          <span id="commentary-icon" class="commentary-icon">🎙️</span>
-          <span id="commentary-text">공들이 출발 게이트에서 대기 중입니다!</span>
-        </div>
-
-        <!-- Live On-Stage Right Ranking Overlay (Always shows current 1st, 2nd, 3rd... during race!) -->
-        <div id="stage-rank-hud" class="stage-rank-hud hidden" aria-label="실시간 순위">
-          <div class="stage-rank-title">🏆 실시간 순위</div>
-          <div id="stage-rank-list" class="stage-rank-list"></div>
-        </div>
-
-        <!-- Countdown / Photo Finish Center Banner -->
-        <div id="center-banner" class="center-banner hidden">
-          <div id="center-banner-text" class="center-banner-text">3</div>
-        </div>
-
-        <!-- Floating Start CTA when idle -->
-        <div id="idle-overlay" class="idle-overlay">
-          <div class="idle-card">
-            <div class="idle-chip">🏁 2027 D:TAIL 강남 · 3D 구슬 레이스 추첨</div>
-            <h2>행운의 1등 주인공은 누구일까요?</h2>
-            <p>강남영업담당 마케터·구성원 61인과 직영점장 20인의 사진·이름이 담긴 3D 구슬들이 지그재그 통로, 물레방아, 순간이동, 톱날 부활, 1등↔꼴등 교체와 최후의 회전 차단기를 뚫고 <strong>가장 먼저 1등으로 골인</strong>하면 당첨됩니다!</p>
-            <div class="idle-meta">
-              <span id="idle-count-badge">참가자 81명 · 공 81개</span>
-              <span id="idle-map-badge">맵: 3D 지그재그 대역전 통로</span>
-            </div>
-            <div class="idle-actions">
-              <button id="btn-hero-start" class="btn-primary btn-xl">🚀 추첨 시작하기!</button>
-              <button id="btn-hero-edit" class="btn-secondary">📸 참가자·사진 편집</button>
+      <section class="neo-grid" id="neo-cards" aria-label="추첨 게임 모드 선택">
+        <!-- STAGE 01: Kickoff 81 -->
+        <a class="neo-card" data-mode="0" href="./play.html?mode=kickoff81">
+          <div class="marquee-logo logo-kickoff">
+            <span class="marquee-kicker">STAGE 01 · GRAND KICKOFF</span>
+            <div class="marquee-main">KICKOFF 81</div>
+            <span class="marquee-ko">시무식 81인 전체 추첨</span>
+          </div>
+          <div class="neo-poster-wrap">
+            <img class="poster-bg js-neo-img" data-neo="./assets/neo3d_kickoff.jpg" data-pixel="./assets/cps1_kickoff.jpg" src="./assets/neo3d_kickoff.jpg" alt="시무식 81인 전체 추첨" />
+            <div class="neo-glare"></div>
+            <div class="neo-hopper-chamber">
+              <canvas class="neo-hopper-canvas" data-hopper="0"></canvas>
+              <div class="neo-hopper-gate"></div>
             </div>
           </div>
-        </div>
-
-        <!-- Race Action Floating Controls (during/after race) -->
-        <div id="race-controls" class="race-controls hidden">
-          <button id="btn-speed" class="pill-btn" title="배속 전환">⏩ 1x</button>
-          <button id="btn-restart-quick" class="pill-btn">🔄 다시 시작</button>
-          <button id="btn-stop-to-setup" class="pill-btn">⚙️ 설정</button>
-        </div>
-      </div>
-    </main>
-
-    <!-- Right Sidebar (Desktop) / Slide-up Drawer (Mobile) -->
-    <aside id="side-panel" class="side-panel">
-      <div class="side-panel-header">
-        <div class="panel-tabs">
-          <button class="tab-btn active" data-tab="participants">👥 참가자 (<span id="tab-count">10</span>)</button>
-          <button class="tab-btn" data-tab="leaderboard">🏆 실시간 순위</button>
-          <button class="tab-btn" data-tab="settings">🗺️ 맵 · 규칙</button>
-        </div>
-        <button id="btn-close-drawer" class="close-drawer-btn" aria-label="닫기">✕</button>
-      </div>
-
-      <!-- TAB 1: Participants Manager -->
-      <section id="tab-participants" class="tab-content active">
-        <div class="panel-action-row">
-          <button id="btn-add-one" class="btn-accent btn-sm">＋ 참가자 추가</button>
-          <label class="btn-outline btn-sm file-label" title="사진 파일을 여러 장 선택하면 파일명으로 자동 등록됩니다">
-            📸 사진 대량 추가
-            <input type="file" id="input-bulk-photos" accept="image/*" multiple hidden />
-          </label>
-          <button id="btn-bulk-text-toggle" class="btn-outline btn-sm">📝 명단 붙여넣기</button>
-        </div>
-
-        <!-- Bulk Paste Box -->
-        <div id="bulk-text-box" class="bulk-box hidden">
-          <p class="hint">이름을 쉼표(,) 또는 줄바꿈으로 입력하세요. <code>홍길동*3</code>처럼 개수를 지정할 수 있습니다.</p>
-          <textarea id="bulk-textarea" rows="4" placeholder="민수, 지은, 도윤*2, 서연"></textarea>
-          <div class="bulk-box-actions">
-            <button id="btn-bulk-apply" class="btn-primary btn-sm">적용하기</button>
-            <button id="btn-bulk-cancel" class="btn-ghost btn-sm">취소</button>
+          <div class="neo-card-meta">
+            <div class="neo-meta-text">
+              <strong>마케터 61 + 점장 20</strong>
+              실사 프로필 81구슬 레이스
+            </div>
+            <span class="neo-play-cta">DROP 81 ▶</span>
           </div>
-        </div>
+        </a>
 
-        <!-- Quick Presets -->
-        <div class="preset-row">
-          <span class="preset-label">그룹 프리셋:</span>
-          <button class="chip-btn active" data-preset="all">전체 81인</button>
-          <button class="chip-btn" data-preset="marketer">마케터 61인</button>
-          <button class="chip-btn" data-preset="manager">점장 20인</button>
-          <button id="btn-shuffle-colors" class="chip-btn" title="공 색상 랜덤 섞기">🎨 색 섞기</button>
-        </div>
-
-        <!-- Quick Member Search Filter -->
-        <div class="p-search-row">
-          <input type="text" id="participant-search" class="p-search-input" placeholder="🔍 이름 또는 소속팀 · 직영점 빠른 검색..." autocomplete="off" />
-        </div>
-
-        <!-- Dropzone Hint -->
-        <div id="photo-dropzone" class="dropzone">
-          여기에 사진을 드래그해서 놓으면 공이 바로 추가됩니다! (개별 공 사진 클릭으로도 변경 가능)
-        </div>
-
-        <!-- Participant Cards List -->
-        <div id="participant-list" class="participant-list"></div>
-
-        <!-- Sticky Bottom Start Button -->
-        <div class="panel-footer">
-          <button id="btn-side-start" class="btn-primary btn-block">🎯 지금 추첨 시작!</button>
-        </div>
-      </section>
-
-      <!-- TAB 2: Live Leaderboard -->
-      <section id="tab-leaderboard" class="tab-content">
-        <div class="leaderboard-meta">
-          <span id="lb-status-text">대기 중 · 시작하면 실시간 순위가 표시됩니다</span>
-          <span id="lb-timer" class="lb-timer">00.0s</span>
-        </div>
-        <p class="hint compact">💡 목록이나 화면의 공을 클릭하면 그 공을 집중 추적합니다.</p>
-        <div id="leaderboard-list" class="leaderboard-list"></div>
-      </section>
-
-      <!-- TAB 3: Map & Rules Settings -->
-      <section id="tab-settings" class="tab-content">
-        <div class="setting-group">
-          <label class="setting-label">🗺️ 장애물 코스 선택</label>
-          <div id="course-cards" class="course-cards"></div>
-        </div>
-
-        <div class="setting-group">
-          <label class="setting-label">🏆 당첨 방식</label>
-          <div class="mode-toggle-group">
-            <button class="mode-btn active" data-winmode="first">
-              <strong>🥇 1등 골인 당첨 (기본)</strong>
-              <span>치열한 역전 끝에 가장 먼저 결승선을 통과한 공이 당첨!</span>
-            </button>
-            <button class="mode-btn" data-winmode="last">
-              <strong>🐢 최후의 1인 (꼴등) 당첨</strong>
-              <span>가장 마지막까지 살아남아 골인한 공이 당첨!</span>
-            </button>
+        <!-- STAGE 02: 7 Leaders Avengers -->
+        <a class="neo-card selected" data-mode="1" href="./play.html?mode=leaders7">
+          <div class="marquee-logo logo-leaders">
+            <span class="marquee-kicker">STAGE 02 · CONSENSUS MATCH</span>
+            <div class="marquee-main">7 LEADERS</div>
+            <span class="marquee-ko">7대 영업팀장 어벤져스</span>
           </div>
-        </div>
+          <div class="neo-poster-wrap">
+            <img class="poster-bg js-neo-img" data-neo="./assets/neo3d_7leaders.jpg" data-pixel="./assets/cps1_7leaders.jpg" src="./assets/neo3d_7leaders.jpg" alt="7대 영업팀장 어벤져스" />
+            <div class="neo-glare"></div>
+            <div class="neo-hopper-chamber">
+              <canvas class="neo-hopper-canvas" data-hopper="1"></canvas>
+              <div class="neo-hopper-gate"></div>
+            </div>
+          </div>
+          <div class="neo-card-meta">
+            <div class="neo-meta-text">
+              <strong>7개 소매영업팀장 전용</strong>
+              경인·남부·서초·수원·안산·인천·평택
+            </div>
+            <span class="neo-play-cta">ENTER 7 ▶</span>
+          </div>
+        </a>
 
-        <div class="setting-group">
-          <label class="setting-label">⚡ 경기 옵션</label>
-          <label class="switch-row">
-            <span>카운트다운 연출 (3-2-1 GO!)</span>
-            <input type="checkbox" id="opt-countdown" checked />
-          </label>
-          <label class="switch-row">
-            <span>결승선 포토피니시 슬로우모션</span>
-            <input type="checkbox" id="opt-slowmo" checked />
-          </label>
-          <label class="switch-row">
-            <span>좌상단 코스 미니맵 표시</span>
-            <input type="checkbox" id="opt-minimap" checked />
-          </label>
-          <label class="switch-row">
-            <span>화면 흔들림·번쩍임 줄이기</span>
-            <input type="checkbox" id="opt-reduce-motion" />
-          </label>
-        </div>
-
-        <div class="setting-group legend-box">
-          <label class="setting-label">🧩 3D 코스 특수 기믹 안내</label>
-          <ul class="legend-list">
-            <li><span class="dot dot-portal"></span><strong>순간이동 포탈</strong>: 차원 소용돌이로 들어가면 단숨에 워프 이동!</li>
-            <li><span class="dot dot-saw"></span><strong>파괴 톱날 & 천사 부활</strong>: 닿으면 공이 산산조각난 뒤 무적 방어막으로 상공 부활!</li>
-            <li><span class="dot dot-swap"></span><strong>1등↔꼴등 교체 크리스탈</strong>: 건드리면 현재 1등과 꼴등의 위치가 번개와 함께 뒤바뀝니다!</li>
-            <li><span class="dot dot-bumper"></span><strong>3D 점프 범퍼 & 미스터리 박스</strong>: 공이 3D 공중으로 튀어오르거나 랜덤 버프 발동!</li>
-            <li><span class="dot dot-wheel"></span><strong>회전 물레방아</strong>: 날개에 걸려 역주행하거나 옆으로 튕깁니다.</li>
-            <li><span class="dot dot-tube"></span><strong>시크릿 지름길 유리관</strong>: 입구에 쏙 들어가면 초고속으로 앞서갑니다!</li>
-            <li><span class="dot dot-spring"></span><strong>사이드 점프 캐논</strong>: 옆길로 빠진 공을 중앙 상공으로 다시 쏘아올립니다!</li>
-          </ul>
-        </div>
-
-        <div class="panel-footer">
-          <button id="btn-reset-defaults" class="btn-ghost btn-block">강남영업담당 전체 81인 명단으로 복원</button>
-        </div>
+        <!-- STAGE 03: Custom Sandbox -->
+        <a class="neo-card" data-mode="2" href="./play.html?mode=custom">
+          <div class="marquee-logo logo-custom">
+            <span class="marquee-kicker">STAGE 03 · FREE SANDBOX</span>
+            <div class="marquee-main">CUSTOM LAB</div>
+            <span class="marquee-ko">내 맘대로 커스텀 추첨</span>
+          </div>
+          <div class="neo-poster-wrap">
+            <img class="poster-bg js-neo-img" data-neo="./assets/neo3d_custom.jpg" data-pixel="./assets/cps1_custom.jpg" src="./assets/neo3d_custom.jpg" alt="내 맘대로 커스텀 추첨" />
+            <div class="neo-glare"></div>
+            <div class="neo-hopper-chamber">
+              <canvas class="neo-hopper-canvas" data-hopper="2"></canvas>
+              <div class="neo-hopper-gate"></div>
+            </div>
+          </div>
+          <div class="neo-card-meta">
+            <div class="neo-meta-text">
+              <strong>자유 인원 · 사진 · 가중치</strong>
+              즉석 명단 붙여넣기 &amp; 추첨
+            </div>
+            <span class="neo-play-cta">CUSTOM ▶</span>
+          </div>
+        </a>
       </section>
-    </aside>
-  </div>
 
-  <!-- Hidden single-photo input used when clicking a participant avatar -->
-  <input type="file" id="input-single-photo" accept="image/*" hidden />
-
-  <!-- Grand Winner Celebration Modal -->
-  <div id="winner-modal" class="winner-modal hidden" role="dialog" aria-modal="true" aria-labelledby="winner-name">
-    <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
-    <div class="winner-card">
-      <div class="winner-ribbon" id="winner-ribbon">🎉 최종 당첨 축하합니다! 🎉</div>
-
-      <div class="winner-spotlight">
-        <div class="sunburst"></div>
-        <div class="winner-crown">👑</div>
-        <div class="winner-avatar-ring" id="winner-avatar-ring">
-          <img id="winner-photo" alt="당첨자 사진" />
-        </div>
-      </div>
-
-      <h2 id="winner-name" class="winner-name">황세범</h2>
-      <div id="winner-org" class="winner-org">경인소매</div>
-      <p id="winner-subtitle" class="winner-subtitle">치열한 장애물 레이스 끝에 1등으로 골인했습니다!</p>
-
-      <div id="winner-badges" class="winner-badges"></div>
-
-      <div id="winner-podium" class="winner-podium"></div>
-
-      <div class="winner-actions">
-        <button id="btn-win-replay" class="btn-primary">🔄 같은 멤버로 다시 추첨</button>
-        <button id="btn-win-exclude" class="btn-accent">✂️ 당첨자 제외하고 다음 추첨</button>
-        <button id="btn-win-close" class="btn-secondary">👀 코스 화면 보기</button>
-      </div>
+      <footer class="neo-footer-bar">
+        <span><span class="keycap">←</span><span class="keycap">→</span> 또는 마우스 호버로 구슬 챔버 활성화</span>
+        <span>·</span>
+        <span><span class="keycap">ENTER</span> 또는 카드 클릭 시 하단 해치 오픈 &amp; 게임 즉시 입장</span>
+      </footer>
     </div>
-  </div>
+  </main>
 
-  <script src="./js/audio.js"></script>
-  <script src="./js/avatars.js"></script>
-  <script src="./js/roster.js"></script>
-  <script src="./js/courses.js"></script>
-  <script src="./js/physics.js"></script>
-  <script src="./js/renderer.js"></script>
-  <script src="./js/app.js"></script>
+  <div class="launch-veil" id="launch-veil"></div>
+
+  <script src="./js/brand.js"></script>
+  <script src="./js/roster81.js"></script>
+  <script src="./js/roster7.js"></script>
+  <script>
+    (function () {
+      const STAGE_URLS = [
+        './play.html?mode=kickoff81',
+        './play.html?mode=leaders7',
+        './play.html?mode=custom',
+      ];
+      const PHOTO_MAP_KEY = 'uplus_pinball_v2_leaders7_photos';
+
+      if (window.PinballBrand && window.PinballBrand.dtailLogo) {
+        document.getElementById('brand-dtail-logo').src = window.PinballBrand.dtailLogo;
+      }
+
+      let selectedMode = 1;
+      let soundEnabled = true;
+      let isLaunching = false;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playCursorBlip() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.028);
+        gain.gain.setValueAtTime(0.075, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+
+      function playSelectFanfare() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = i % 2 === 0 ? 'square' : 'triangle';
+          const t = now + i * 0.052;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.105, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.23);
+        });
+      }
+
+      function selectMode(idx, opts = {}) {
+        if (isLaunching) return;
+        const next = (idx + 3) % 3;
+        const changed = next !== selectedMode;
+        selectedMode = next;
+        document.querySelectorAll('.neo-card').forEach((card) => {
+          const isSel = Number(card.dataset.mode) === selectedMode;
+          card.classList.toggle('selected', isSel);
+          if (!isSel) card.style.transform = '';
+        });
+        if (changed && !opts.silent) {
+          playCursorBlip();
+          agitateHopper(selectedMode, 6.2);
+        }
+      }
+
+      function launchStage(modeIdx) {
+        if (isLaunching) return;
+        isLaunching = true;
+        selectMode(modeIdx, { silent: true });
+        playSelectFanfare();
+        const card = document.querySelector(`.neo-card[data-mode="${modeIdx}"]`);
+        if (card) card.classList.add('dropping');
+        dropHopperMarbles(modeIdx);
+        setTimeout(() => {
+          document.getElementById('launch-veil').classList.add('active');
+        }, 380);
+        setTimeout(() => {
+          window.location.href = STAGE_URLS[modeIdx];
+        }, 680);
+      }
+
+      document.querySelectorAll('.neo-card').forEach((card) => {
+        const m = Number(card.dataset.mode);
+        card.addEventListener('mouseenter', () => {
+          if (selectedMode !== m) selectMode(m);
+          else agitateHopper(m, 3.5);
+        });
+        card.addEventListener('mousemove', (e) => {
+          if (Number(card.dataset.mode) !== selectedMode || isLaunching) return;
+          const rect = card.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width;
+          const ny = (e.clientY - rect.top) / rect.height;
+          const rx = (0.5 - ny) * 11;
+          const ry = (nx - 0.5) * 13;
+          card.style.transform = `translateY(-7px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+          card.style.setProperty('--gx', `${(nx * 100).toFixed(1)}%`);
+          card.style.setProperty('--gy', `${(ny * 100).toFixed(1)}%`);
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          launchStage(m);
+        });
+      });
+
+      document.querySelectorAll('#neo-art-toggle button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.art;
+          document.querySelectorAll('#neo-art-toggle button').forEach((b) => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.js-neo-img').forEach((img) => {
+            img.src = mode === 'neo' ? img.dataset.neo : img.dataset.pixel;
+          });
+          playCursorBlip();
+        });
+      });
+
+      document.getElementById('btn-sound-toggle').addEventListener('click', (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = soundEnabled ? '🔊 사운드' : '🔇 음소거';
+        e.currentTarget.classList.toggle('off', !soundEnabled);
+        e.currentTarget.setAttribute('aria-pressed', String(soundEnabled));
+        if (soundEnabled) playCursorBlip();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (isLaunching) return;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          selectMode(selectedMode - 1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          selectMode(selectedMode + 1);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          launchStage(selectedMode);
+        }
+      });
+
+      // Live 3D Glass Marble Hopper Physics
+      const hoppers = [];
+      function loadImg(src) {
+        const img = new Image();
+        img.src = src;
+        return img;
+      }
+
+      function getSavedLeaderPhotos() {
+        try {
+          const raw = localStorage.getItem(PHOTO_MAP_KEY);
+          if (raw) return JSON.parse(raw) || {};
+        } catch (_) {}
+        return {};
+      }
+
+      function initHoppers() {
+        const r81 = window.GangnamRoster81 ? window.GangnamRoster81.getPresetRoster('all') : [];
+        const r7 = window.GangnamRoster7 ? window.GangnamRoster7.getPresetRoster() : [];
+        const customPhotos = getSavedLeaderPhotos();
+
+        document.querySelectorAll('.neo-hopper-canvas').forEach((canvas) => {
+          const mode = Number(canvas.dataset.hopper);
+          const ctx = canvas.getContext('2d');
+          const balls = [];
+
+          if (mode === 0) {
+            const step = Math.max(1, Math.floor(r81.length / 14));
+            for (let i = 0; i < Math.min(14, r81.length); i++) {
+              const m = r81[(i * step) % r81.length];
+              balls.push({
+                id: m.id,
+                x: 28 + (i % 7) * 38,
+                y: 18 + Math.floor(i / 7) * 26,
+                vx: (Math.random() - 0.5) * 2.2,
+                vy: (Math.random() - 0.5) * 1.5,
+                r: 13.5,
+                color: m.color || '#38bdf8',
+                img: loadImg(m.photo),
+                label: '',
+              });
+            }
+          } else if (mode === 1) {
+            r7.forEach((ld, i) => {
+              const photoSrc = customPhotos[ld.id] || ld.photo;
+              balls.push({
+                id: ld.id,
+                x: 34 + i * 38,
+                y: 26 + (i % 2) * 14,
+                vx: (Math.random() - 0.5) * 2.4,
+                vy: -Math.random() * 2,
+                r: 16.5,
+                color: ld.color,
+                img: loadImg(photoSrc),
+                label: '',
+              });
+            });
+          } else {
+            const palette = ['#fc0196', '#fde047', '#22d3ee', '#a855f7', '#4ade80', '#fb923c', '#f43f5e', '#60a5fa', '#e879f9'];
+            const glyphs = ['?', '★', '+', 'VIP', '1P', '?', '★', 'x3', '?'];
+            palette.forEach((col, i) => {
+              balls.push({
+                id: 'c_' + i,
+                x: 30 + i * 30,
+                y: 24 + (i % 3) * 14,
+                vx: (Math.random() - 0.5) * 2.4,
+                vy: (Math.random() - 0.5) * 1.5,
+                r: 14.5,
+                color: col,
+                img: null,
+                label: glyphs[i],
+              });
+            });
+          }
+          hoppers.push({ mode, canvas, ctx, balls, w: 300, h: 70, dropping: false });
+        });
+        resizeHoppers();
+      }
+
+      function resizeHoppers() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        hoppers.forEach((h) => {
+          const rect = h.canvas.getBoundingClientRect();
+          if (rect.width < 10) return;
+          h.w = rect.width;
+          h.h = rect.height;
+          h.canvas.width = Math.round(rect.width * dpr);
+          h.canvas.height = Math.round(rect.height * dpr);
+          h.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+      }
+      window.addEventListener('resize', resizeHoppers);
+
+      function agitateHopper(modeIdx, power = 5) {
+        const h = hoppers.find((x) => x.mode === modeIdx);
+        if (!h) return;
+        h.balls.forEach((b) => {
+          b.vy -= (0.6 + Math.random() * 0.8) * power;
+          b.vx += (Math.random() - 0.5) * power * 1.1;
+        });
+      }
+
+      function dropHopperMarbles(modeIdx) {
+        const h = hoppers.find((x) => x.mode === modeIdx);
+        if (!h) return;
+        h.dropping = true;
+        h.balls.forEach((b) => { b.vy = 3.2 + Math.random() * 4; });
+      }
+
+      function stepHoppers() {
+        hoppers.forEach((h) => {
+          const isFocused = h.mode === selectedMode;
+          const ctx = h.ctx;
+          ctx.clearRect(0, 0, h.w, h.h);
+
+          if (isFocused && !h.dropping && Math.random() < 0.06) {
+            const pick = h.balls[Math.floor(Math.random() * h.balls.length)];
+            if (pick && pick.y > h.h - pick.r - 12) {
+              pick.vy = -(3.4 + Math.random() * 2.6);
+              pick.vx += (Math.random() - 0.5) * 2.5;
+            }
+          }
+
+          for (let i = 0; i < h.balls.length; i++) {
+            const b = h.balls[i];
+            b.vy += h.dropping ? 0.58 : 0.28;
+            b.x += b.vx;
+            b.y += b.vy;
+            b.vx *= 0.992;
+
+            if (b.x < b.r + 4) { b.x = b.r + 4; b.vx = Math.abs(b.vx) * 0.82; }
+            if (b.x > h.w - b.r - 4) { b.x = h.w - b.r - 4; b.vx = -Math.abs(b.vx) * 0.82; }
+            if (b.y < b.r + 4) { b.y = b.r + 4; b.vy = Math.abs(b.vy) * 0.75; }
+            if (!h.dropping && b.y > h.h - b.r - 6) {
+              b.y = h.h - b.r - 6;
+              b.vy = -Math.abs(b.vy) * (isFocused ? 0.68 : 0.45);
+              if (Math.abs(b.vy) < 0.45) b.vy = 0;
+            }
+          }
+
+          for (let i = 0; i < h.balls.length; i++) {
+            for (let j = i + 1; j < h.balls.length; j++) {
+              const a = h.balls[i];
+              const b = h.balls[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy);
+              const minD = a.r + b.r + 1;
+              if (dist > 0.01 && dist < minD) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = (minD - dist) * 0.5;
+                a.x -= nx * overlap; a.y -= ny * overlap;
+                b.x += nx * overlap; b.y += ny * overlap;
+                const dvx = b.vx - a.vx;
+                const dvy = b.vy - a.vy;
+                const vn = dvx * nx + dvy * ny;
+                if (vn < 0) {
+                  const imp = -vn * 0.82;
+                  a.vx -= imp * nx; a.vy -= imp * ny;
+                  b.vx += imp * nx; b.vy += imp * ny;
+                }
+              }
+            }
+          }
+
+          h.balls.forEach((b) => {
+            if (b.y - b.r > h.h + 20) return;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+
+            if (b.img && b.img.complete && b.img.naturalWidth > 0) {
+              ctx.drawImage(b.img, b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+            } else {
+              const g = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 2, b.x, b.y, b.r);
+              g.addColorStop(0, '#ffffff');
+              g.addColorStop(0.35, b.color);
+              g.addColorStop(1, '#090d24');
+              ctx.fillStyle = g;
+              ctx.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+              if (b.label) {
+                ctx.fillStyle = '#fff';
+                ctx.font = '900 10px "Microsoft GothicNeo", "Microsoft 고딕Neo", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(b.label, b.x, b.y + 0.5);
+              }
+            }
+
+            const shine = ctx.createRadialGradient(b.x - b.r * 0.38, b.y - b.r * 0.42, 1, b.x - b.r * 0.2, b.y - b.r * 0.2, b.r * 0.85);
+            shine.addColorStop(0, 'rgba(255,255,255,0.72)');
+            shine.addColorStop(0.45, 'rgba(255,255,255,0.12)');
+            shine.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = shine;
+            ctx.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.strokeStyle = b.color;
+            ctx.lineWidth = isFocused ? 2.4 : 1.6;
+            ctx.stroke();
+          });
+        });
+        requestAnimationFrame(stepHoppers);
+      }
+
+      // Hydrate any server-saved leader photo into the center hopper
+      async function syncLeaderPhotosFromServer() {
+        try {
+          if (!/^https?:$/i.test(window.location.protocol)) return;
+          const resp = await fetch('./__submission.json', { cache: 'no-store' });
+          if (!resp.ok) return;
+          const json = await resp.json();
+          if (json && json.hasSaved && json.data && json.data.customPhotos) {
+            const h1 = hoppers.find((x) => x.mode === 1);
+            if (!h1) return;
+            for (const [pid, uri] of Object.entries(json.data.customPhotos)) {
+              const target = h1.balls.find((b) => b.id === pid);
+              if (target && typeof uri === 'string' && uri.startsWith('data:image/')) {
+                target.img = loadImg(uri);
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      initHoppers();
+      selectMode(1, { silent: true });
+      syncLeaderPhotosFromServer();
+      requestAnimationFrame(stepHoppers);
+    })();
+  </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// 8-Substep 2.5D/3D Pinball Physics Engine:
+// 8-Substep Fair 2.5D/3D Pinball Physics Engine:
 // Walls, Pegs, Bumpers, Waterwheels, Flippers, Shortcut Tubes, Side Jump Cannons,
 // Teleport Portals, Shatter Sawblades + Angelic Respawn, 1st↔Last Rank Swappers, Mystery Boxes & 3D Z-Height Arcs!
 (function (global) {
@@ -55,13 +55,18 @@
   }
 
   class PhysicsWorld {
-    constructor(courseDef, onEvent) {
+    constructor(courseDef, onEvent, winMode = 'first') {
       this.courseDef = courseDef;
       this.onEvent = onEvent || (() => {});
+      this.winMode = winMode === 'last' ? 'last' : 'first';
       this.width = courseDef.width;
       this.height = courseDef.height;
       this.finishY = courseDef.finishY;
       this.resetCourse();
+    }
+
+    setWinMode(mode) {
+      this.winMode = mode === 'last' ? 'last' : 'first';
     }
 
     resetCourse() {
@@ -99,6 +104,7 @@
         }
       });
 
+      // Fair Fisher-Yates shuffle every race
       for (let i = expanded.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [expanded[i], expanded[j]] = [expanded[j], expanded[i]];
@@ -107,50 +113,59 @@
       const ballR = computeBallRadius(expanded.length);
       const area = this.courseDef.spawnArea;
       const spanW = area.maxX - area.minX;
-      const minStepX = ballR * 2 + 6;
+      const minStepX = ballR * 2 + 10;
       const maxCols = Math.max(4, Math.floor((spanW - minStepX * 0.5) / minStepX) + 1);
       let cols = Math.min(maxCols, Math.max(4, Math.ceil(Math.sqrt(expanded.length * 3.2))));
-      if (Math.ceil(expanded.length / cols) > 5) {
+      if (expanded.length <= 8) {
+        cols = Math.min(maxCols, expanded.length);
+      } else if (Math.ceil(expanded.length / cols) > 5) {
         cols = maxCols;
       }
-      const spacingX = cols > 1 ? Math.min(50, (spanW - minStepX * 0.5) / (cols - 1)) : 0;
-      const spacingY = ballR * 2 + 2;
-      const totalGridW = (cols - 1) * spacingX + spacingX * 0.5;
+      const spacingX = cols > 1 ? Math.min(72, (spanW - minStepX * 0.5) / (cols - 1)) : 0;
+      const spacingY = ballR * 2 + 4;
+      const totalGridW = (cols - 1) * spacingX + (expanded.length > cols ? spacingX * 0.5 : 0);
       const baseLeftX = (area.minX + area.maxX) / 2 - totalGridW / 2;
 
       expanded.forEach((item, idx) => {
         const col = idx % cols;
         const row = Math.floor(idx / cols);
         const hexOffset = (row % 2 === 1 && cols > 1) ? spacingX * 0.5 : 0;
-        const jitterX = (Math.random() - 0.5) * 2.4;
-        const jitterY = (Math.random() - 0.5) * 1.6;
+        const jitterX = (Math.random() - 0.5) * 6.0;
+        const jitterY = (Math.random() - 0.5) * 3.0;
         const x = Math.min(area.maxX, Math.max(area.minX, baseLeftX + col * spacingX + hexOffset + jitterX));
-        const y = Math.max(44 + ballR, (area.maxY + 4) - row * spacingY + jitterY);
+        const y = Math.max(48 + ballR, (area.maxY - 6) - row * spacingY + jitterY);
         this.balls.push({
           id: 'b_' + idx + '_' + Math.random().toString(36).slice(2, 6),
           participantId: item.id,
           name: item.name,
+          teamShort: item.teamShort || '',
+          leaderName: item.leaderName || '',
+          marbleLabel: item.marbleLabel || '',
           sub: item.sub || '',
+          winnerOrg: item.winnerOrg || item.sub || '',
+          winnerDisplay: item.winnerDisplay || item.name,
           group: item.group || '',
           color: item.color,
           photo: item.photo,
           x,
           y,
-          z: 0, // 3D visual elevation off the playfield!
+          bestY: y,
+          noProgressTimer: 0,
+          z: 0,
           vz: 0,
-          vx: (Math.random() - 0.5) * 35,
+          vx: (Math.random() - 0.5) * 44,
           vy: 0,
           r: ballR,
           rot: 0,
           scaleX: 1,
           scaleY: 1,
           squashAngle: 0,
-          state: 'racing', // 'racing' | 'shortcut' | 'spring' | 'respawning'
+          state: 'racing',
           shortcut: null,
           shortcutDist: 0,
           shortcutCooldown: 0,
           portalCooldown: 0,
-          shieldTimer: 0, // Invulnerability shield after respawn or mystery buff!
+          shieldTimer: 0,
           respawnTimer: 0,
           respawnFromX: 0,
           respawnFromY: 0,
@@ -159,6 +174,7 @@
           springObj: null,
           springTimer: 0,
           stuckTimer: 0,
+          phaseSlipTimer: 0,
           finishRank: null,
           finishTime: null,
           statusTag: '',
@@ -183,6 +199,30 @@
       this.onEvent('gate_open', { x: this.width / 2, y: 245 });
     }
 
+    _corridorGuideX(y, currentX) {
+      const cid = this.courseDef.id;
+      if (cid === 'zigzag-corridor') {
+        if (y < 660) return 260;
+        if (y < 1180) return 680;
+        if (y < 1960) return currentX < 480 ? 200 : 760;
+        if (y < 2540) return 480;
+        if (y < 3060) return 200;
+        if (y < 3520) return 680;
+        if (y < 4080) return 220;
+        return 480;
+      }
+      if (cid === 'twin-tunnel') {
+        if (y < 2260) return currentX < 480 ? 240 : 720;
+        return 480;
+      }
+      // chaos-citadel
+      if (y < 2700) return 480;
+      if (y < 3280) return 480;
+      if (y < 3720) return 720;
+      if (y < 4120) return 230;
+      return 480;
+    }
+
     step(dt) {
       if (dt <= 0) return;
       this.simTime += dt;
@@ -196,7 +236,6 @@
         g.currentAngle = g.closedAngle + (g.openAngle - g.closedAngle) * ease;
       });
 
-      // Visual & cooldown decays
       this.pegs.forEach((p) => { if (p.flash > 0) p.flash = Math.max(0, p.flash - dt * 4.5); });
       this.diamonds.forEach((d) => { if (d.flash > 0) d.flash = Math.max(0, d.flash - dt * 4.5); });
       this.bumpers.forEach((b) => { if (b.hitAnim > 0) b.hitAnim = Math.max(0, b.hitAnim - dt * 5.0); });
@@ -242,8 +281,8 @@
           if (b.shortcutCooldown > 0) b.shortcutCooldown -= subDt;
           if (b.portalCooldown > 0) b.portalCooldown -= subDt;
           if (b.shieldTimer > 0) b.shieldTimer -= subDt;
+          if (b.phaseSlipTimer > 0) b.phaseSlipTimer -= subDt;
 
-          // 3D Z-elevation bounce physics (gives thrilling 3D pop-off-table height!)
           if (b.z > 0 || b.vz !== 0) {
             b.vz -= 680 * subDt;
             b.z += b.vz * subDt;
@@ -253,7 +292,6 @@
             }
           }
 
-          // State: Respawning as floating Angel Spirit Orb -> Reforms back in race!
           if (b.state === 'respawning') {
             b.respawnTimer -= subDt;
             const t = Math.min(1, Math.max(0, 1 - b.respawnTimer / 1.35));
@@ -272,7 +310,7 @@
               b.vx = (Math.random() - 0.5) * 260;
               b.vy = -120;
               b.stats.revives++;
-              b.shieldTimer = b.stats.revives >= 2 ? 14.0 : 5.4; // Golden Angel Shield clears downstream saws without repeat loops!
+              b.shieldTimer = b.stats.revives >= 2 ? 14.0 : 5.4;
               b.statusTag = '👼 무적 부활!';
               b.statusTimer = 2.6;
               this._squash(b, 1.35, 0.72, 0);
@@ -281,7 +319,6 @@
             continue;
           }
 
-          // State: Shortcut Turbo Tube
           if (b.state === 'shortcut') {
             b.shortcutDist += b.shortcut.speed * subDt;
             const sample = sampleShortcut(b.shortcut, b.shortcutDist);
@@ -305,7 +342,6 @@
             continue;
           }
 
-          // State: Side Jump Cannon Charging
           if (b.state === 'spring') {
             b.springTimer -= subDt;
             const sp = b.springObj;
@@ -316,7 +352,7 @@
               b.state = 'racing';
               b.vx = sp.launchVx + (Math.random() - 0.5) * 85;
               b.vy = sp.launchVy + (Math.random() - 0.5) * 60;
-              b.vz = 360; // Soars high in 3D space!
+              b.vz = 360;
               b.springObj = null;
               b.stats.springJumps++;
               b.statusTag = '🚀 점프!';
@@ -329,7 +365,7 @@
             continue;
           }
 
-          // Gravity & air drag
+          // Gravity & air drag (identical for every ball)
           b.vy += GRAVITY * subDt;
           const drag = Math.pow(0.996, subDt * 60);
           b.vx *= drag;
@@ -362,7 +398,7 @@
             }
           }
 
-          // Collisions: 3D Diamond Pillars (45-deg rotated square blocks!)
+          // Collisions: 3D Diamond Pillars
           for (let di = 0; di < this.diamonds.length; di++) {
             const dm = this.diamonds[di];
             const rad = dm.size;
@@ -379,7 +415,6 @@
               const hit = this._collideSegment(b, e[0][0], e[0][1], e[1][0], e[1][1], 0, 0, 0.72, 3);
               if (hit && hit.impact > 65) {
                 dm.flash = 1;
-                // Break exact apex balance
                 if (Math.abs(b.x - dm.x) < 4 && b.y < dm.y) {
                   b.vx += (Math.random() < 0.5 ? -1 : 1) * 55;
                 }
@@ -388,9 +423,11 @@
             }
           }
 
-          // Collisions: Rotating Gate Spin-Bars (double-ended rotating corridor blockers!)
+          // Collisions: Rotating Gate Spin-Bars
           for (let sbi = 0; sbi < this.spinBars.length; sbi++) {
             const sb = this.spinBars[sbi];
+            const isFinalGateBar = sb.y > this.finishY - 210;
+            if (!isFinalGateBar && b.phaseSlipTimer > 0) continue;
             const dxH = b.x - sb.x;
             const dyH = b.y - sb.y;
             const bound = sb.halfLen + b.r + 14;
@@ -451,7 +488,7 @@
                 const upBias = ny < 0.25 ? -145 : 0;
                 b.vx = nx * kick + (Math.random() - 0.5) * 65;
                 b.vy = ny * kick + upBias;
-                b.vz = Math.max(b.vz, 240); // Pops upward in 3D!
+                b.vz = Math.max(b.vz, 240);
                 bm.hitAnim = 1;
                 b.stats.bumperHits++;
                 this._squash(b, 0.74, 1.32, Math.atan2(ny, nx));
@@ -462,6 +499,7 @@
 
           // Collisions: Rotating 3D Waterwheels
           for (let w = 0; w < this.waterwheels.length; w++) {
+            if (b.phaseSlipTimer > 0) break;
             const ww = this.waterwheels[w];
             const distHubSq = (b.x - ww.x) ** 2 + (b.y - ww.y) ** 2;
             const maxR = ww.radius + b.r + 16;
@@ -512,7 +550,7 @@
             }
           }
 
-          // === NEW GIMMICK 1: 3D Dimensional Teleport Portals ===
+          // 3D Dimensional Teleport Portals
           if (b.state === 'racing' && b.finishRank === null && b.portalCooldown <= 0) {
             for (let pi = 0; pi < this.portals.length; pi++) {
               const pt = this.portals[pi];
@@ -538,14 +576,13 @@
             }
           }
 
-          // === NEW GIMMICK 2: 3D Shatter Sawblades + Angelic Respawn ===
+          // 3D Shatter Sawblades + Angelic Respawn
           if (b.state === 'racing' && b.finishRank === null) {
             for (let si = 0; si < this.saws.length; si++) {
               const sw = this.saws[si];
               const d = Math.hypot(b.x - sw.x, b.y - sw.y);
               if (d < sw.r + b.r - 4) {
                 if (b.shieldTimer > 0) {
-                  // Shield deflects sawblade harmlessly!
                   const nx = (b.x - sw.x) / Math.max(1, d);
                   const ny = (b.y - sw.y) / Math.max(1, d);
                   b.x = sw.x + nx * (sw.r + b.r + 3);
@@ -554,13 +591,11 @@
                   b.vy = ny * 460;
                   this.onEvent('peg_hit', { ball: b, speed: 400, x: b.x, y: b.y });
                 } else {
-                  // SHATTER INTO SHARDS -> ENTER RESPAWNING STATE!
                   sw.hitFlash = 1;
                   b.state = 'respawning';
                   b.respawnTimer = 1.35;
                   b.respawnFromX = b.x;
                   b.respawnFromY = b.y;
-                  // Always respawn strictly inside the designated safe upstream corridor point!
                   if (typeof sw.respawnX === 'number' && typeof sw.respawnY === 'number') {
                     const jitter = sw.respawnJitter || 28;
                     b.respawnToX = sw.respawnX + (Math.random() - 0.5) * jitter * 2;
@@ -580,7 +615,7 @@
           }
           if (b.state !== 'racing') continue;
 
-          // === NEW GIMMICK 3: 3D 1st ↔ Last-Place Rank Swapper Crystal ===
+          // 3D 1st ↔ Last-Place Rank Swapper Crystal
           if (b.finishRank === null) {
             for (let ri = 0; ri < this.rankSwappers.length; ri++) {
               const rs = this.rankSwappers[ri];
@@ -594,7 +629,6 @@
                   if (first.id !== last.id && first.y - last.y > 110) {
                     rs.cooldown = rs.maxCooldown;
                     rs.pulse = 1;
-                    // Swap their exact positions & velocities!
                     const fx = first.x, fy = first.y, fvx = first.vx, fvy = first.vy;
                     const lx = last.x, ly = last.y, lvx = last.vx, lvy = last.vy;
                     first.x = lx; first.y = ly; first.vx = lvx * 0.5; first.vy = Math.min(180, lvy * 0.5);
@@ -626,7 +660,7 @@
             }
           }
 
-          // === NEW GIMMICK 4: 3D Mystery Lucky Box (?) ===
+          // 3D Mystery Lucky Box (?)
           if (b.finishRank === null) {
             for (let mi = 0; mi < this.mysteryBoxes.length; mi++) {
               const mb = this.mysteryBoxes[mi];
@@ -656,7 +690,6 @@
                   b.statusTimer = 2.0;
                   effectName = '반중력 슈퍼 점프!';
                 } else {
-                  // Shockwave knocks nearby rivals away!
                   this.balls.forEach((other) => {
                     if (other.id === b.id || other.state !== 'racing') return;
                     const odx = other.x - b.x;
@@ -678,7 +711,7 @@
             }
           }
 
-          // Check Shortcut Turbo Tube intake
+          // Shortcut Turbo Tube intake
           if (b.state === 'racing' && b.shortcutCooldown <= 0) {
             for (let scIdx = 0; scIdx < this.shortcuts.length; scIdx++) {
               const sc = this.shortcuts[scIdx];
@@ -698,15 +731,15 @@
             }
           }
 
-          // Check Side Jump Cannon trigger
+          // Side Jump Cannon trigger
           if (b.state === 'racing') {
             for (let spIdx = 0; spIdx < this.springs.length; spIdx++) {
               const sp = this.springs[spIdx];
               if (
-                Math.abs(b.x - sp.x) < sp.width * 0.52 &&
-                b.y + b.r >= sp.y - 16 &&
-                b.y - b.r <= sp.y + 18 &&
-                b.vy >= -40
+                Math.abs(b.x - sp.x) < sp.width * 0.54 &&
+                b.y + b.r >= sp.y - 18 &&
+                b.y - b.r <= sp.y + 20 &&
+                b.vy >= -45
               ) {
                 b.state = 'spring';
                 b.springObj = sp;
@@ -739,7 +772,7 @@
           }
         }
 
-        // Ball-vs-Ball Elastic Collisions
+        // Fair Symmetric Ball-vs-Ball Elastic Collisions
         for (let i = 0; i < this.balls.length; i++) {
           const a = this.balls[i];
           if (a.state !== 'racing') continue;
@@ -776,7 +809,7 @@
         }
       }
 
-      // Per-frame spring recovery, trails, anti-stuck watchdog
+      // Per-frame spring recovery, trails, and symmetric anti-stuck watchdog for all balls
       for (let i = 0; i < this.balls.length; i++) {
         const b = this.balls[i];
         b.scaleX += (1 - b.scaleX) * Math.min(1, dt * 14);
@@ -801,17 +834,43 @@
         }
 
         if (this.gatesOpened && b.state === 'racing' && b.finishRank === null) {
-          if (speed < 34) {
+          if (b.y > b.bestY + 14) {
+            b.bestY = b.y;
+            b.noProgressTimer = 0;
+          } else {
+            b.noProgressTimer += dt;
+          }
+
+          if (speed < 36) {
             b.stuckTimer += dt;
-            if (b.stuckTimer > 0.85) {
+            if (b.stuckTimer > 0.8) {
               b.stuckTimer = 0;
-              b.vx += (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 120);
-              b.vy -= 210 + Math.random() * 90;
+              const guideX = this._corridorGuideX(b.y, b.x);
+              b.vx += Math.sign(guideX - b.x || (Math.random() < 0.5 ? -1 : 1)) * (150 + Math.random() * 120);
+              b.vy -= 200 + Math.random() * 90;
               b.vz = 150;
               this._squash(b, 0.82, 1.22, -Math.PI / 2);
             }
           } else {
             b.stuckTimer = Math.max(0, b.stuckTimer - dt * 2);
+          }
+
+          // Symmetric anti-oscillation nudge so no ball gets trapped forever behind a waterwheel or corner
+          if (b.noProgressTimer > 2.6) {
+            const inZigzagLeftPocket = this.courseDef.id === 'zigzag-corridor' && b.x < 235 && b.y > 2930 && b.y < 3190;
+            if (inZigzagLeftPocket && this.springs.length > 0) {
+              const sp = this.springs[0];
+              b.vx += (sp.x - b.x) * 4.5;
+              b.vy = Math.max(b.vy, 140);
+              b.noProgressTimer = 0.8;
+            } else {
+              b.phaseSlipTimer = Math.max(b.phaseSlipTimer, 1.0);
+              const guideX = this._corridorGuideX(b.y + 40, b.x);
+              b.vx += (guideX - b.x) * 1.0 + (Math.random() - 0.5) * 160;
+              b.vy = Math.max(b.vy + 240, 290);
+              b.vz = Math.max(b.vz, 130);
+              b.noProgressTimer = 0.8;
+            }
           }
         }
       }

@@ -21,7 +21,7 @@
     return ROSTER_81.map(cloneEntry);
   }
 
-  global.GangnamRoster = {
+  global.GangnamRoster81 = {
     ROSTER_81,
     getPresetRoster,
   };

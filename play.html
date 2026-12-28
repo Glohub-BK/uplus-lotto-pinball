@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 D:TAIL 강남 3D 통로 구슬 추첨기</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Left / Main Arcade Stage -->
+    <main class="stage-area">
+      <!-- Top Arcade Header Bar -->
+      <header class="stage-topbar">
+        <div class="brand-group">
+          <a id="btn-back-main" href="./index.html" class="back-main-btn" title="3가지 모드 메인 화면으로 돌아가기">◀ 메인</a>
+          <span id="brand-badge" class="brand-badge">D:TAIL 강남 2027</span>
+          <h1 id="brand-title" class="brand-title">강남영업담당 3D 통로 구슬 추첨기</h1>
+        </div>
+
+        <div class="stage-quick-controls">
+          <div class="mode-nav-pills" role="navigation" aria-label="게임 모드 빠른 전환">
+            <a class="mode-pill" data-appmode="kickoff81" href="./play.html?mode=kickoff81">81인 시무식</a>
+            <a class="mode-pill" data-appmode="leaders7" href="./play.html?mode=leaders7">7대 영업팀장</a>
+            <a class="mode-pill" data-appmode="custom" href="./play.html?mode=custom">커스텀</a>
+          </div>
+          <div class="cam-segmented" role="group" aria-label="카메라 모드">
+            <button class="cam-btn active" data-cam="auto" title="현재 1등과 선두 역전 순간을 부드럽게 자동 추적">👑 1등 추적</button>
+            <button class="cam-btn" data-cam="closeup" title="현재 1등 공을 더 가까이 클로즈업">🔍 선두 밀착</button>
+            <button class="cam-btn" data-cam="wide" title="넓은 시야로 선두권과 통로 전체 보기">🌐 전체 조감</button>
+          </div>
+          <button id="btn-sound" class="icon-btn" title="효과음 켜기/끄기" aria-pressed="true">🔊</button>
+          <button id="btn-reduce-motion" class="icon-btn" title="화면 흔들림/번쩍임 완전히 끄기" aria-pressed="false">✨</button>
+          <button id="btn-mobile-drawer" class="mobile-drawer-btn" aria-label="참가자 및 설정 열기">👥 참가자 · 설정</button>
+        </div>
+      </header>
+
+      <!-- Live Canvas Container -->
+      <div class="canvas-wrapper" id="canvas-wrapper">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Broadcast Camera Status Pill -->
+        <div id="cam-hud" class="cam-hud hidden">
+          <span class="live-dot"></span>
+          <span id="cam-hud-text">AUTO · 출발 대기</span>
+          <button id="btn-clear-focus" class="cam-clear-btn hidden">추적 해제 ✕</button>
+        </div>
+
+        <!-- Live Commentary Ticker -->
+        <div id="commentary-bar" class="commentary-bar hidden">
+          <span id="commentary-icon" class="commentary-icon">🎙️</span>
+          <span id="commentary-text">공들이 출발 게이트에서 대기 중입니다!</span>
+        </div>
+
+        <!-- Live On-Stage Right Ranking Overlay -->
+        <div id="stage-rank-hud" class="stage-rank-hud hidden" aria-label="실시간 순위">
+          <div id="stage-rank-title" class="stage-rank-title">🏆 실시간 순위</div>
+          <div id="stage-rank-list" class="stage-rank-list"></div>
+        </div>
+
+        <!-- Countdown / Photo Finish Center Banner -->
+        <div id="center-banner" class="center-banner hidden">
+          <div id="center-banner-text" class="center-banner-text">3</div>
+        </div>
+
+        <!-- Floating Start CTA when idle -->
+        <div id="idle-overlay" class="idle-overlay">
+          <div class="idle-card">
+            <div id="idle-chip" class="idle-chip">🏁 2027 D:TAIL 강남 · 3D 구슬 레이스 추첨</div>
+            <h2 id="idle-heading">행운의 1등 주인공은 누구일까요?</h2>
+            <p id="idle-desc">사진·이름이 담긴 3D 구슬들이 지그재그 통로, 물레방아, 순간이동, 톱날 부활, 1등↔꼴등 교체와 최후의 회전 차단기를 뚫고 <strong>가장 먼저 1등으로 골인</strong>하면 당첨됩니다!</p>
+            <div class="idle-meta">
+              <span id="idle-count-badge">참가자 · 공 · 1등 당첨</span>
+              <span id="idle-map-badge">맵: 3D 지그재그 대역전 통로</span>
+            </div>
+            <div class="idle-actions">
+              <button id="btn-hero-start" class="btn-primary btn-xl">🚀 추첨 시작하기!</button>
+              <button id="btn-hero-edit" class="btn-secondary">📸 참가자·사진 편집</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Race Action Floating Controls (during/after race) -->
+        <div id="race-controls" class="race-controls hidden">
+          <button id="btn-speed" class="pill-btn" title="배속 전환">⏩ 1x</button>
+          <button id="btn-restart-quick" class="pill-btn">🔄 다시 시작</button>
+          <button id="btn-stop-to-setup" class="pill-btn">⚙️ 설정</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Sidebar (Desktop) / Slide-up Drawer (Mobile) -->
+    <aside id="side-panel" class="side-panel">
+      <div class="side-panel-header">
+        <div class="panel-tabs">
+          <button class="tab-btn active" data-tab="participants">👥 <span id="tab-participants-label">참가자</span> (<span id="tab-count">7</span>)</button>
+          <button class="tab-btn" data-tab="leaderboard">🏆 실시간 순위</button>
+          <button class="tab-btn" data-tab="settings">🗺️ 맵 · 규칙</button>
+        </div>
+        <button id="btn-close-drawer" class="close-drawer-btn" aria-label="닫기">✕</button>
+      </div>
+
+      <!-- TAB 1: Participants Manager -->
+      <section id="tab-participants" class="tab-content active">
+        <div class="panel-action-row">
+          <button id="btn-add-one" class="btn-accent btn-sm">＋ 참가자 추가</button>
+          <label class="btn-outline btn-sm file-label" title="사진 파일을 여러 장 선택하면 파일명으로 자동 등록됩니다">
+            📸 사진 대량 추가
+            <input type="file" id="input-bulk-photos" accept="image/*" multiple hidden />
+          </label>
+          <button id="btn-bulk-text-toggle" class="btn-outline btn-sm">📝 명단 붙여넣기</button>
+        </div>
+
+        <!-- Bulk Paste Box -->
+        <div id="bulk-text-box" class="bulk-box hidden">
+          <p class="hint">이름을 쉼표(,) 또는 줄바꿈으로 입력하세요. <code>홍길동*3</code>처럼 개수를 지정할 수 있습니다.</p>
+          <textarea id="bulk-textarea" rows="4" placeholder="민수, 지은, 도윤*2, 서연"></textarea>
+          <div class="bulk-box-actions">
+            <button id="btn-bulk-apply" class="btn-primary btn-sm">적용하기</button>
+            <button id="btn-bulk-cancel" class="btn-ghost btn-sm">취소</button>
+          </div>
+        </div>
+
+        <!-- Dynamic Mode Presets -->
+        <div class="preset-row" id="preset-row"></div>
+
+        <!-- Photo Auto-Sync Status (shown for leaders7) -->
+        <div id="sync-hint-bar" class="sync-hint-bar hidden">
+          <span>📸 원형 프로필 또는 [사진] 클릭 시 즉시 교체</span>
+          <span id="sync-status-pill">자동 저장</span>
+        </div>
+
+        <!-- Quick Member Search Filter -->
+        <div class="p-search-row">
+          <input type="text" id="participant-search" class="p-search-input" placeholder="🔍 이름 또는 소속팀 빠른 검색..." autocomplete="off" />
+        </div>
+
+        <!-- Dropzone Hint -->
+        <div id="photo-dropzone" class="dropzone">
+          여기에 사진을 드래그해서 놓으면 공이 바로 추가됩니다! (개별 공 사진 클릭으로도 변경 가능)
+        </div>
+
+        <!-- Participant Cards List -->
+        <div id="participant-list" class="participant-list"></div>
+
+        <!-- Sticky Bottom Start Button -->
+        <div class="panel-footer">
+          <button id="btn-side-start" class="btn-primary btn-block">🎯 지금 추첨 시작!</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: Live Leaderboard -->
+      <section id="tab-leaderboard" class="tab-content">
+        <div class="leaderboard-meta">
+          <span id="lb-status-text">대기 중 · 시작하면 실시간 순위가 표시됩니다</span>
+          <span id="lb-timer" class="lb-timer">00.0s</span>
+        </div>
+        <p class="hint compact">💡 목록이나 화면의 공을 클릭하면 그 공을 집중 추적합니다.</p>
+        <div id="leaderboard-list" class="leaderboard-list"></div>
+      </section>
+
+      <!-- TAB 3: Map & Rules Settings -->
+      <section id="tab-settings" class="tab-content">
+        <div class="setting-group">
+          <label class="setting-label">🗺️ 장애물 코스 선택</label>
+          <div id="course-cards" class="course-cards"></div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">🏆 당첨 방식</label>
+          <div class="mode-toggle-group">
+            <button class="mode-btn active" data-winmode="first">
+              <strong>🥇 1등 골인 당첨 (기본)</strong>
+              <span>치열한 역전 끝에 가장 먼저 결승선을 통과한 공이 당첨!</span>
+            </button>
+            <button class="mode-btn" data-winmode="last">
+              <strong>🐢 최후의 1인 (꼴등) 당첨</strong>
+              <span>가장 마지막까지 살아남아 골인한 공이 당첨!</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">⚡ 경기 옵션</label>
+          <label class="switch-row">
+            <span>카운트다운 연출 (3-2-1 GO!)</span>
+            <input type="checkbox" id="opt-countdown" checked />
+          </label>
+          <label class="switch-row">
+            <span>결승선 포토피니시 슬로우모션</span>
+            <input type="checkbox" id="opt-slowmo" checked />
+          </label>
+          <label class="switch-row">
+            <span>좌상단 코스 미니맵 표시</span>
+            <input type="checkbox" id="opt-minimap" checked />
+          </label>
+          <label class="switch-row">
+            <span>화면 흔들림·번쩍임 줄이기</span>
+            <input type="checkbox" id="opt-reduce-motion" />
+          </label>
+        </div>
+
+        <div class="setting-group legend-box">
+          <label class="setting-label">🧩 3D 코스 특수 기믹 안내</label>
+          <ul class="legend-list">
+            <li><span class="dot dot-portal"></span><strong>순간이동 포탈</strong>: 차원 소용돌이로 들어가면 단숨에 워프 이동!</li>
+            <li><span class="dot dot-saw"></span><strong>파괴 톱날 &amp; 천사 부활</strong>: 닿으면 공이 산산조각난 뒤 무적 방어막으로 상공 부활!</li>
+            <li><span class="dot dot-swap"></span><strong>1등↔꼴등 교체 크리스탈</strong>: 건드리면 현재 1등과 꼴등의 위치가 번개와 함께 뒤바뀝니다!</li>
+            <li><span class="dot dot-bumper"></span><strong>3D 점프 범퍼 &amp; 미스터리 박스</strong>: 공이 3D 공중으로 튀어오르거나 랜덤 버프 발동!</li>
+            <li><span class="dot dot-wheel"></span><strong>회전 물레방아</strong>: 날개에 걸려 역주행하거나 옆으로 튕깁니다.</li>
+            <li><span class="dot dot-tube"></span><strong>시크릿 지름길 유리관</strong>: 입구에 쏙 들어가면 초고속으로 앞서갑니다!</li>
+            <li><span class="dot dot-spring"></span><strong>사이드 점프 캐논</strong>: 옆길로 빠진 공을 중앙 상공으로 다시 쏘아올립니다!</li>
+          </ul>
+        </div>
+
+        <div class="panel-footer">
+          <button id="btn-reset-defaults" class="btn-ghost btn-block">현재 모드 기본 명단으로 복원</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <input type="file" id="input-single-photo" accept="image/*" hidden />
+
+  <!-- Grand Winner Celebration Modal -->
+  <div id="winner-modal" class="winner-modal hidden" role="dialog" aria-modal="true" aria-labelledby="winner-name">
+    <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+    <div class="winner-card">
+      <div class="winner-ribbon" id="winner-ribbon">🎉 최종 당첨 축하합니다! 🎉</div>
+
+      <div class="winner-spotlight">
+        <div class="sunburst"></div>
+        <div class="winner-crown">👑</div>
+        <div class="winner-avatar-ring" id="winner-avatar-ring">
+          <img id="winner-photo" alt="당첨자 사진" />
+        </div>
+      </div>
+
+      <div id="winner-org" class="winner-org winner-org-prominent">소속</div>
+      <h2 id="winner-name" class="winner-name">당첨자</h2>
+      <p id="winner-subtitle" class="winner-subtitle">치열한 장애물 레이스 끝에 1등으로 골인했습니다!</p>
+
+      <div id="winner-badges" class="winner-badges"></div>
+      <div id="winner-podium" class="winner-podium"></div>
+
+      <div class="winner-actions">
+        <button id="btn-win-replay" class="btn-primary">🔄 같은 멤버로 다시 추첨</button>
+        <button id="btn-win-exclude" class="btn-accent">✂️ 당첨자 제외하고 다음 추첨</button>
+        <button id="btn-win-close" class="btn-secondary">👀 코스 화면 보기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/audio.js"></script>
+  <script src="./js/avatars.js"></script>
+  <script src="./js/roster81.js"></script>
+  <script src="./js/roster7.js"></script>
+  <script src="./js/courses.js"></script>
+  <script src="./js/physics.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
