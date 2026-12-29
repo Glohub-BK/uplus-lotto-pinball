@@ -166,6 +166,93 @@ button, input, textarea {
   opacity: 0.5;
 }
 
+.bgm-quick-select {
+  height: 36px;
+  max-width: 156px;
+  padding: 0 26px 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(252, 1, 150, 0.45);
+  background-color: rgba(252, 1, 150, 0.14);
+  background-image: linear-gradient(45deg, transparent 50%, #f9a8d4 50%), linear-gradient(135deg, #f9a8d4 50%, transparent 50%);
+  background-position: calc(100% - 14px) 15px, calc(100% - 9px) 15px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.bgm-quick-select:hover {
+  border-color: #fc0196;
+  background-color: rgba(252, 1, 150, 0.24);
+}
+.bgm-quick-select option,
+.bgm-setting-select option {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.bgm-settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+.bgm-setting-select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(252, 1, 150, 0.45);
+  background: rgba(15, 23, 42, 0.85);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  outline: none;
+}
+.bgm-btn-row {
+  display: flex;
+  gap: 6px;
+}
+.bgm-btn-row .btn-sm {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.bgm-vol-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.bgm-vol-row input[type="range"] {
+  flex: 1;
+  accent-color: #fc0196;
+}
+.bgm-vol-row strong {
+  min-width: 34px;
+  text-align: right;
+  color: #fde047;
+  font-size: 12px;
+}
+@media (max-width: 900px) {
+  .bgm-quick-select {
+    max-width: 118px;
+    font-size: 11px;
+    padding: 0 20px 0 8px;
+  }
+}
+
 .mobile-drawer-btn {
   display: none;
   border: 1px solid rgba(251, 191, 36, 0.5);

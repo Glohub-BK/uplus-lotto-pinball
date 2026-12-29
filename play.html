@@ -29,7 +29,15 @@
             <button class="cam-btn" data-cam="closeup" title="현재 1등 공을 더 가까이 클로즈업">🔍 선두 밀착</button>
             <button class="cam-btn" data-cam="wide" title="넓은 시야로 선두권과 통로 전체 보기">🌐 전체 조감</button>
           </div>
-          <button id="btn-sound" class="icon-btn" title="효과음 켜기/끄기" aria-pressed="true">🔊</button>
+          <select id="bgm-quick-select" class="bgm-quick-select" title="게임 진행 RPG 배경음악(BGM) 테마 선택" aria-label="RPG 배경음악 선택">
+            <option value="auto">🎵 RPG 자동추천</option>
+            <option value="ys_sunshine">☀️ 이스풍 선샤인</option>
+            <option value="ff_chase">⚔️ 파판·크로노 결전</option>
+            <option value="tales_run">🎹 테일즈풍 피아노</option>
+            <option value="pick_file">📁 내 MP3 선택...</option>
+            <option value="off">🔕 BGM 끄기</option>
+          </select>
+          <button id="btn-sound" class="icon-btn" title="전체 사운드 켜기/끄기" aria-pressed="true">🔊</button>
           <button id="btn-reduce-motion" class="icon-btn" title="화면 흔들림/번쩍임 완전히 끄기" aria-pressed="false">✨</button>
           <button id="btn-mobile-drawer" class="mobile-drawer-btn" aria-label="참가자 및 설정 열기">👥 참가자 · 설정</button>
         </div>
@@ -181,6 +189,29 @@
         </div>
 
         <div class="setting-group">
+          <label class="setting-label">🎵 롤플레잉(RPG) 레이스 BGM</label>
+          <div class="bgm-settings-card">
+            <select id="bgm-setting-select" class="bgm-setting-select" aria-label="RPG BGM 테마 선택">
+              <option value="auto">🎵 모드별 자동 추천 RPG 테마</option>
+              <option value="ys_sunshine">☀️ 이스 VIII풍 — 선샤인 코스트 액션록 질주 (166 BPM)</option>
+              <option value="ff_chase">⚔️ 파판7·크로노풍 — 추격 &amp; 보스 결전 브라스 (158 BPM)</option>
+              <option value="tales_run">🎹 테일즈위버풍 — 서드런 피아노 &amp; 스트링 질주 (152 BPM)</option>
+              <option value="off">🔕 배경음악 끄기 (효과음만 재생)</option>
+            </select>
+            <div class="bgm-btn-row">
+              <button type="button" id="btn-bgm-preview" class="btn-secondary btn-sm">▶ BGM 미리듣기</button>
+              <button type="button" id="btn-bgm-upload" class="btn-secondary btn-sm">📁 내 MP3 불러오기</button>
+            </div>
+            <label class="bgm-vol-row">
+              <span>BGM 볼륨</span>
+              <input type="range" id="bgm-volume" min="0" max="100" value="68" />
+              <strong id="bgm-volume-val">68%</strong>
+            </label>
+            <p class="hint compact" style="margin:2px 0 0">💡 레이스 출발(<code>GO!</code>)과 함께 BGM이 시작되며, 결승 골인 시 JRPG 승리의 팡파르로 자동 전환됩니다.</p>
+          </div>
+        </div>
+
+        <div class="setting-group">
           <label class="setting-label">⚡ 경기 옵션</label>
           <label class="switch-row">
             <span>카운트다운 연출 (3-2-1 GO!)</span>
@@ -221,6 +252,7 @@
   </div>
 
   <input type="file" id="input-single-photo" accept="image/*" hidden />
+  <input type="file" id="input-bgm-file" accept="audio/*" hidden />
 
   <!-- Grand Winner Celebration Modal -->
   <div id="winner-modal" class="winner-modal hidden" role="dialog" aria-modal="true" aria-labelledby="winner-name">

@@ -79,6 +79,7 @@
   document.body.dataset.appmode = APP_MODE;
 
   const audio = new window.ArcadeAudio();
+  audio.setDefaultMode(APP_MODE);
   const canvas = document.getElementById('game-canvas');
   const renderer = new window.PinballRenderer(canvas);
 
@@ -630,6 +631,8 @@
   function startRace() {
     if (participants.length < 1) return;
     audio.unlock();
+    audio.stopBgm();
+    syncBgmPreviewBtn(false);
     clearCountdownTimers();
     hideWinnerModal();
     closeMobileDrawer();
@@ -652,6 +655,7 @@
           if (label === 'GO!') {
             phase = 'racing';
             world.openGates();
+            audio.startRaceBgm();
             camera.directorState = 'WIDE_START';
             camera.directorTimer = 2.0;
             setTimeout(() => {
@@ -664,6 +668,7 @@
     } else {
       phase = 'racing';
       world.openGates();
+      audio.startRaceBgm();
       setCenterBanner('GO!', false);
       setTimeout(() => {
         if (phase === 'racing') setCenterBanner(null);
@@ -673,6 +678,8 @@
 
   function backToSetup() {
     clearCountdownTimers();
+    audio.stopBgm();
+    syncBgmPreviewBtn(false);
     hideWinnerModal();
     phase = 'idle';
     setCenterBanner(null);
@@ -861,6 +868,12 @@
     if (feel.hitStopRemaining > 0) {
       feel.hitStopRemaining -= rawDt;
       timeScale = feel.hitStopRemaining > 0 ? feel.hitStopScale : 1;
+    }
+
+    if (phase === 'racing' && world) {
+      const rankedNow = world.getRankedBalls();
+      const leadNow = rankedNow[0];
+      audio.setBgmClimax(Boolean(leadNow && leadNow.y >= world.finishY * 0.72));
     }
 
     if (phase === 'racing' && optSlowmo && !photoFinishTriggered && world) {
@@ -1435,6 +1448,97 @@
     el.btnSound.classList.toggle('off', !next);
     el.btnSound.setAttribute('aria-pressed', String(next));
   });
+
+  // === RPG BGM Controls ===
+  const bgmQuickSelect = document.getElementById('bgm-quick-select');
+  const bgmSettingSelect = document.getElementById('bgm-setting-select');
+  const btnBgmPreview = document.getElementById('btn-bgm-preview');
+  const btnBgmUpload = document.getElementById('btn-bgm-upload');
+  const inputBgmFile = document.getElementById('input-bgm-file');
+  const bgmVolRange = document.getElementById('bgm-volume');
+  const bgmVolVal = document.getElementById('bgm-volume-val');
+
+  function syncBgmPreviewBtn(isPlayingPreview) {
+    if (!btnBgmPreview) return;
+    btnBgmPreview.textContent = isPlayingPreview ? '⏹ 미리듣기 정지' : '▶ BGM 미리듣기';
+  }
+
+  function syncBgmSelects(val) {
+    if (bgmQuickSelect && Array.from(bgmQuickSelect.options).some((o) => o.value === val)) {
+      bgmQuickSelect.value = val;
+    }
+    if (bgmSettingSelect && Array.from(bgmSettingSelect.options).some((o) => o.value === val)) {
+      bgmSettingSelect.value = val;
+    }
+  }
+
+  function ensureCustomBgmOption(fileName) {
+    const label = `📁 ${fileName.length > 18 ? fileName.slice(0, 16) + '…' : fileName}`;
+    [bgmQuickSelect, bgmSettingSelect].forEach((sel) => {
+      if (!sel) return;
+      let opt = Array.from(sel.options).find((o) => o.value === 'custom_file');
+      if (!opt) {
+        opt = document.createElement('option');
+        opt.value = 'custom_file';
+        sel.insertBefore(opt, sel.options[sel.options.length - 1]);
+      }
+      opt.textContent = label;
+      sel.value = 'custom_file';
+    });
+  }
+
+  if (bgmQuickSelect) {
+    bgmQuickSelect.addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (val === 'pick_file') {
+        syncBgmSelects(audio.bgmSelection);
+        if (inputBgmFile) inputBgmFile.click();
+        return;
+      }
+      audio.setBgmSelection(val);
+      syncBgmSelects(val);
+      if (val === 'off') syncBgmPreviewBtn(false);
+    });
+  }
+
+  if (bgmSettingSelect) {
+    bgmSettingSelect.addEventListener('change', (e) => {
+      const val = e.target.value;
+      audio.setBgmSelection(val);
+      syncBgmSelects(val);
+      if (val === 'off') syncBgmPreviewBtn(false);
+    });
+  }
+
+  if (btnBgmPreview) {
+    btnBgmPreview.addEventListener('click', () => {
+      const on = audio.togglePreviewBgm();
+      syncBgmSelects(audio.bgmSelection);
+      syncBgmPreviewBtn(on);
+    });
+  }
+
+  if (btnBgmUpload && inputBgmFile) {
+    btnBgmUpload.addEventListener('click', () => inputBgmFile.click());
+  }
+
+  if (inputBgmFile) {
+    inputBgmFile.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      audio.loadCustomBgmFile(file);
+      ensureCustomBgmOption(file.name);
+      e.target.value = '';
+    });
+  }
+
+  if (bgmVolRange) {
+    bgmVolRange.addEventListener('input', (e) => {
+      const pct = Number(e.target.value);
+      if (bgmVolVal) bgmVolVal.textContent = `${pct}%`;
+      audio.setBgmVolume(pct / 100);
+    });
+  }
 
   const syncReduceMotion = (val) => {
     optReduceMotion = val;
