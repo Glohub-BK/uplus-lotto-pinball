@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <title>2027 D:TAIL 강남 3D 핀볼 — GAME SELECT (시무식 81인 · 7대 영업팀장 · 커스텀)</title>
   <style>
     :root {
@@ -609,6 +611,32 @@
           agitateHopper(selectedMode, 6.2);
         }
       }
+
+      function resetLaunchState() {
+        isLaunching = false;
+        const veil = document.getElementById('launch-veil');
+        if (veil) veil.classList.remove('active');
+        document.querySelectorAll('.neo-card.dropping').forEach((c) => c.classList.remove('dropping'));
+        hoppers.forEach((h) => {
+          if (h.dropping) {
+            h.dropping = false;
+            h.balls.forEach((b, i) => {
+              b.x = 26 + ((i * 37) % Math.max(120, h.w - 52));
+              b.y = 18 + (i % 2) * 20;
+              b.vx = (Math.random() - 0.5) * 2.4;
+              b.vy = 0;
+            });
+          }
+        });
+      }
+
+      window.addEventListener('pageshow', () => {
+        resetLaunchState();
+        resizeHoppers();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') resetLaunchState();
+      });
 
       function launchStage(modeIdx) {
         if (isLaunching) return;
